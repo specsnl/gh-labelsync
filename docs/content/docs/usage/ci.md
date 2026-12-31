@@ -175,7 +175,7 @@ release, as one package with two variants:
 | Image                                  | Contents                                                                  |
 |----------------------------------------|---------------------------------------------------------------------------|
 | `ghcr.io/specsnl/labelsync:0.1`        | `scratch` — the binary and a CA bundle, nothing else                      |
-| `ghcr.io/specsnl/labelsync:0.1-debian` | `debian:13.6-slim` — has a shell, so a step can run more than one command |
+| `ghcr.io/specsnl/labelsync:0.1-debian` | `debian:13.8-slim` — has a shell, so a step can run more than one command |
 
 The `-debian` suffix is on every tag the default variant has, plus a bare `:debian`. Both are
 manifest lists over `linux/amd64` and `linux/arm64`, and both run as uid `65534` with the binary as
