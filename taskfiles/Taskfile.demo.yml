@@ -57,4 +57,4 @@ tasks:
       # task call and compose interpolates GH_TOKEN from its own environment.
       - >-
         FIXUID=${FIXUID:-$(id -u)} FIXGID=${FIXGID:-$(id -g)}
-        docker compose run --rm vhs {{.TAPE}}.tape
+        docker compose run --rm --build vhs {{.TAPE}}.tape

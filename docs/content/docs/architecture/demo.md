@@ -75,9 +75,11 @@ each one.
 ## What re-recording needs
 
 - **Docker and [Task](https://taskfile.dev)** — nothing else. `vhs` is not installed on the host:
-  the Task target runs the pinned `ghcr.io/charmbracelet/vhs` image, which carries `ttyd`,
-  `ffmpeg`, and the JetBrains Mono the tapes ask for. A locally installed `vhs` would record with
-  whatever font and terminal the machine happens to have, which is the thing this avoids.
+  the Task target runs the `vhs` stage of the `Dockerfile`. That is the pinned
+  `ghcr.io/charmbracelet/vhs` image, which carries `ffmpeg` and the JetBrains Mono the tapes ask for,
+  plus a CA bundle. The image has none since vhs 2, and without it every request `labelsync` makes fails
+  with an x509 error, which ends up in the GIF while the task still succeeds. A locally installed `vhs`
+  would record with whatever font the machine happens to have, which is the thing this avoids.
 - **A GitHub token, for `labelsync.tape` only** — `GH_TOKEN`, or a logged-in `gh` on the host,
   which is where the target reads it from when `GH_TOKEN` is unset. Reading the labels of three
   public repositories needs only `public_repo`. A token is required even though the run only reads,
