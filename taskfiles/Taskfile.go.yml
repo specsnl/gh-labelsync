@@ -1,0 +1,73 @@
+# https://taskfile.dev
+version: "3"
+
+vars:
+  # The leading v is stripped so a local build and a release agree on how a
+  # version is spelled: goreleaser injects {{ .Version }}, and the release
+  # workflow hands the images metadata-action's version output — both of which
+  # are the tag without it. The fallback is captured before the strip so that a
+  # tree git cannot describe at all yields "dev" rather than an empty version.
+  LABELSYNC_VERSION:
+    sh: described=$(git describe --tags --always --dirty="-dev" 2>/dev/null || echo "dev"); echo "${described#v}"
+
+tasks:
+
+  build:
+    desc: Build labelsync for this machine
+    cmds:
+      - task: lint
+      - >-
+        docker buildx bake --file compose.yml
+        --set "go-binary.output=type=local,dest=."
+        --set "go-binary.args.GOARCH={{ARCH}}"
+        --set "go-binary.args.GOOS={{OS}}"
+        --set "go-binary.args.LABELSYNC_VERSION={{.LABELSYNC_VERSION}}"
+        go-binary
+
+  tidy:check:
+    desc: Check that go.mod and go.sum are tidy
+    summary: |
+      Fails, without writing anything, when `go mod tidy` would change go.mod or go.sum.
+
+      Run `task tidy` to apply what it reports.
+    cmds:
+      - task: dc:run:go-builder
+        vars:
+          SUB_CMD: "go mod tidy -diff"
+
+  tidy:
+    desc: Run go mod tidy
+    cmds:
+      - task: dc:run:go-builder
+        vars:
+          SUB_CMD: "go mod tidy"
+
+  test:
+    desc: Run the Go tests
+    cmds:
+      - task: dc:run:go-builder
+        vars:
+          SUB_CMD: "go test -race -tags=integration ./..."
+
+  test:update:
+    desc: Rewrite the golden files from what the tests produce now
+    summary: |
+      Runs the tests with -update in every package that defines the flag, which
+      rewrites that package's testdata/*.golden files from the current output.
+
+      Then read the diff. A golden that changed is either the change you meant
+      to make or a regression, and the file is the only thing that says which.
+
+      The package list is discovered rather than hardcoded: any test file that
+      declares an -update flag puts its package in. Nothing to remember when a
+      new golden suite lands.
+    cmds:
+      - task: dc:run:go-builder
+        vars:
+          # Single-quoted so the command substitution runs in the container
+          # rather than on the host. -F makes the pattern a literal string, so
+          # the ( and the . in flag.Bool("update" need no regex escaping; the
+          # \" survive because bash leaves a backslash alone inside "..." unless
+          # it precedes $ ` " \ or a newline.
+          SUB_CMD: >-
+            bash -c 'go test $(grep -rlF --include="*_test.go" "flag.Bool(\"update\"" . | xargs -n1 dirname | sort -u) -update'

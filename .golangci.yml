@@ -5,7 +5,6 @@ linters:
     - wsl_v5
     - whitespace
     - modernize
-    # - wrapcheck
   settings:
     errcheck:
       # Output to stdout/stderr is best-effort: the output Writer interface has
@@ -15,3 +14,6 @@ linters:
         - fmt.Fprint
         - fmt.Fprintln
         - charm.land/lipgloss/v2.Fprintln
+formatters:
+  enable:
+    - gofmt

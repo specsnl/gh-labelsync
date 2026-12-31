@@ -9,15 +9,12 @@ WORKDIR /src
 RUN apt-get update \
     && apt-get install --assume-yes --no-install-recommends \
         ca-certificates \
-        tree \
         git \
-        openssh-client \
     && rm -rf /var/lib/apt/lists/*
 
 FROM base AS builder-download
 
-COPY go.mod .
-COPY go.sum .
+COPY go.mod go.sum ./
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
@@ -35,8 +32,7 @@ ARG LABELSYNC_VERSION=dev
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    go generate \
-    && CGO_ENABLED=0 GOOS=${GOOS:-$TARGETOS} GOARCH=${GOARCH:-$TARGETARCH} go build \
+    CGO_ENABLED=0 GOOS=${GOOS:-$TARGETOS} GOARCH=${GOARCH:-$TARGETARCH} go build \
         -trimpath \
         -tags netgo \
         -ldflags "-s -w -X ${GO_MODULE}/internal/cmd.Version=${LABELSYNC_VERSION}" -o ./labelsync
@@ -83,7 +79,7 @@ ENV BATS_LIB_PATH=/usr/lib/bats
 FROM debian:13.8-slim AS debian
 
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=build /src/labelsync /usr/local/bin
+COPY --from=build /src/labelsync /usr/local/bin/
 
 USER 65534:65534
 

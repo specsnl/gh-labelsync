@@ -13,6 +13,9 @@ config:
       - details
       - summary
       - code
+  no-hard-tabs:
+    ignore_code_languages:
+      - go
   ul-style:
     style: dash
   # README opens with a centred HTML header and CLAUDE.md with an @import
