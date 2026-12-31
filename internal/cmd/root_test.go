@@ -234,6 +234,23 @@ func TestRoot_OutcomeCodeTravelsOnASilentCarrier(t *testing.T) {
 	}
 }
 
+// The Homebrew casks run `labelsync completion <shell>` during the install, so a
+// command tree that stops offering one of these breaks `brew install`.
+func TestRoot_GeneratesTheCompletionsTheCasksInstall(t *testing.T) {
+	for _, shell := range []string{"bash", "zsh", "fish"} {
+		t.Run(shell, func(t *testing.T) {
+			_, stdout, _, err := run(t, nil, "completion", shell)
+			if err != nil {
+				t.Fatalf("completion %s: %v", shell, err)
+			}
+
+			if !strings.Contains(stdout, "labelsync") {
+				t.Errorf("completion %s wrote no script for labelsync: %q", shell, stdout)
+			}
+		})
+	}
+}
+
 // Without SilenceUsage every runtime failure drags the usage block along;
 // without SilenceErrors Cobra prints its own copy, which carries no error_kind.
 func TestRoot_SilencesUsageAndErrors(t *testing.T) {

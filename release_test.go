@@ -38,10 +38,13 @@ type releaseCask struct {
 		Name  string `yaml:"name"`
 		Token string `yaml:"token"`
 	} `yaml:"repository"`
+	Completions struct {
+		Args []string `yaml:"args"`
+	} `yaml:"generate_completions_from_executable"`
 	Hooks struct {
-		Post struct {
+		Pre struct {
 			InstallSteps string `yaml:"install_steps"`
-		} `yaml:"post"`
+		} `yaml:"pre"`
 	} `yaml:"hooks"`
 }
 
@@ -187,15 +190,27 @@ func TestRelease_CaskNamesTheBinaryInTheArchive(t *testing.T) {
 
 // macOS quarantines an unsigned binary downloaded over HTTP, so without the hook
 // `brew install` succeeds and the very next command is refused by Gatekeeper —
-// a failure that surfaces nowhere near its cause.
+// a failure that surfaces nowhere near its cause. It has to be the pre-install
+// hook, because Homebrew runs the binary during the install to generate the
+// completions.
 func TestRelease_CaskClearsTheQuarantineAttribute(t *testing.T) {
 	for name, cask := range loadCasks(t) {
-		install := cask.Hooks.Post.InstallSteps
+		install := cask.Hooks.Pre.InstallSteps
 
 		for _, want := range []string{"xattr", "-dr", "com.apple.quarantine", "{{ .StagedPath }}/labelsync"} {
 			if !strings.Contains(install, want) {
-				t.Errorf("the %s post-install hook does not mention %q:\n%s", name, want, install)
+				t.Errorf("the %s pre-install hook does not mention %q:\n%s", name, want, install)
 			}
+		}
+	}
+}
+
+// Homebrew appends the shell to these args and runs the result at install time,
+// so a wrong subcommand fails the install rather than the release.
+func TestRelease_CaskGeneratesTheShellCompletions(t *testing.T) {
+	for name, cask := range loadCasks(t) {
+		if want := []string{"completion"}; !slices.Equal(cask.Completions.Args, want) {
+			t.Errorf("%s completion args = %v, want %v", name, cask.Completions.Args, want)
 		}
 	}
 }
