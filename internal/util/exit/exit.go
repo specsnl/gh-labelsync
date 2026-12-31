@@ -57,6 +57,18 @@ const (
 	Skipped Code = 1 << 2
 )
 
+// The codes of a run a signal stopped: 128 plus the signal's number, which is
+// what a shell reports for a process the signal killed. Like Error they are
+// exclusive, not outcome bits, so a caller has to check for a code above 128
+// before it tests a bit.
+const (
+	// Interrupted means Ctrl-C (SIGINT) stopped the run.
+	Interrupted Code = 130
+
+	// Terminated means SIGTERM stopped the run.
+	Terminated Code = 143
+)
+
 // Err carries a code out of a command, because RunE returns an error and
 // nothing else.
 //

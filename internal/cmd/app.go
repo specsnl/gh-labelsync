@@ -1,6 +1,6 @@
 // Package cmd is the labelsync command tree.
 //
-// One file per command, all of them leaves on the root built in [Execute]. The
+// One file per command, all of them leaves on the root built in [NewRootCmd]. The
 // wiring that every command inherits — the output writer, the debug logger, and
 // the persistent flags — is resolved once in the root's PersistentPreRunE and
 // reaches the leaves through the [App] they were built with.
@@ -14,9 +14,11 @@
 package cmd
 
 import (
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
+	"sync/atomic"
 	"time"
 
 	"github.com/specsnl/labelsync/internal/github"
@@ -145,8 +147,8 @@ type App struct {
 
 	// Progress draws the status line of the long phases on stderr. Nil means the
 	// rendering progress.New picks from --output, --debug and stderr, resolved
-	// once on first use so that the client, the countdown and the apply all share
-	// one line.
+	// once, when the flags are parsed, so that the client, the countdown and the
+	// apply all share one line.
 	//
 	// It is a test seam: a terminal file descriptor is not something a test can
 	// portably fake, so a test that wants to see the line hands one in.
@@ -167,6 +169,41 @@ type App struct {
 	// that running the suite cannot touch the developer's real cache. Production
 	// leaves it nil.
 	GitHub []github.Option
+
+	// wired is set once PersistentPreRunE has replaced the streams above. A
+	// signal arrives on another goroutine, and reading them there is a data race
+	// until then.
+	wired atomic.Bool
+}
+
+// eraseRow returns to the start of the terminal row and clears it.
+const eraseRow = "\r\x1b[K"
+
+// Stopping tells the user that sig is stopping the run. It is safe to call from
+// another goroutine, and says nothing before the flags are parsed: there is no
+// run to stop yet.
+func (a *App) Stopping(sig os.Signal) {
+	if !a.wired.Load() {
+		return
+	}
+
+	line := a.progress()
+
+	line.Pause()
+	defer line.Resume()
+
+	// The row can hold the ^C the terminal echoed, or the rate-limit countdown.
+	if a.Format == output.FormatPretty && output.IsTTY(a.Stderr) {
+		fmt.Fprint(a.Stderr, eraseRow)
+	}
+
+	if sig == os.Interrupt {
+		a.Out.Warn("interrupted, stopping (press Ctrl-C again to force)")
+
+		return
+	}
+
+	a.Out.Warn("terminated, stopping")
 }
 
 // progress is the run's status line, chosen on first use.

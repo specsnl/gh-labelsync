@@ -14,22 +14,27 @@ can branch on, and a [token that can actually write](#the-token).
 
 ```sh
 labelsync sync --dry-run; rc=$?
-(( rc == 1 ))  && exit 1                                  # the run itself failed
+(( rc == 1 || rc > 128 )) && exit "$rc"                   # the run failed, or was stopped
 (( rc & 2 ))   && echo "labels have drifted"
 (( rc & 4 ))   && echo "some repositories were unreachable"
 ```
 
-| Code | Meaning                                                              |
-|------|----------------------------------------------------------------------|
-| `0`  | In sync — nothing to do, or applied successfully with no drift left  |
-| `1`  | The run failed: invalid config, no token, an unrecoverable API error |
-| `2`  | Drift — a `--dry-run` found pending actions                          |
-| `4`  | One or more repositories could not be reached                        |
+| Code  | Meaning                                                              |
+|-------|----------------------------------------------------------------------|
+| `0`   | In sync — nothing to do, or applied successfully with no drift left  |
+| `1`   | The run failed: invalid config, no token, an unrecoverable API error |
+| `2`   | Drift — a `--dry-run` found pending actions                          |
+| `4`   | One or more repositories could not be reached                        |
+| `130` | Stopped by Ctrl-C (SIGINT)                                           |
+| `143` | Stopped by SIGTERM                                                   |
 
 `2` and `4` are **bits and combine** — a dry run that finds drift *and* cannot reach a repository
 exits `6`. Test bits, not equality. `1` stays exclusive: a failed run has no live state to report
 on. Exit `2` prints no error line at all, because the drift *was* the successful result and the
 diff is already on stdout.
+
+`130` and `143` are not bits either, so rule them out before testing one, as above. A run stopped halfway
+through an apply still prints its `applied` line, with what it had changed by then.
 
 `2` is a `--dry-run` code. An apply that succeeds exits `0` however much it changed; there is no
 drift left to report once it has been reconciled.

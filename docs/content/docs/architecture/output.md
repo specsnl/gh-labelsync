@@ -500,12 +500,14 @@ place:
 `internal/util/exit`. The idea is `terraform plan -detailed-exitcode`: without a code that means
 "succeeded, and found work", a CI dry-run can only ever pass, which makes it useless as a check.
 
-| Constant       | Code | Bit | Meaning                                                                        |
-|----------------|------|-----|--------------------------------------------------------------------------------|
-| `exit.OK`      | `0`  | —   | In sync — no changes needed, or every action applied and no repository skipped |
-| `exit.Error`   | `1`  | —   | The run failed. Nothing about the live state can be inferred                   |
-| `exit.Drift`   | `2`  | `1` | Completed without writing and found pending actions — `sync --dry-run`         |
-| `exit.Skipped` | `4`  | `2` | Applied successfully, but one or more repositories could not be reached        |
+| Constant           | Code  | Bit | Meaning                                                                        |
+|--------------------|-------|-----|--------------------------------------------------------------------------------|
+| `exit.OK`          | `0`   | —   | In sync — no changes needed, or every action applied and no repository skipped |
+| `exit.Error`       | `1`   | —   | The run failed. Nothing about the live state can be inferred                   |
+| `exit.Drift`       | `2`   | `1` | Completed without writing and found pending actions — `sync --dry-run`         |
+| `exit.Skipped`     | `4`   | `2` | Applied successfully, but one or more repositories could not be reached        |
+| `exit.Interrupted` | `130` | —   | Ctrl-C (SIGINT) stopped the run                                                |
+| `exit.Terminated`  | `143` | —   | SIGTERM stopped the run                                                        |
 
 ### Outcomes combine; failure does not
 
@@ -534,7 +536,7 @@ second outcome exists. Callers test bits.
 
 ```sh
 labelsync sync --dry-run; rc=$?
-(( rc == 1 ))    && exit 1     # the run itself failed
+(( rc == 1 || rc > 128 )) && exit "$rc"     # the run itself failed, or was stopped
 (( rc & 2 ))     && echo "labels have drifted"
 (( rc & 4 ))     && echo "some repositories were unreachable"
 ```
@@ -571,18 +573,13 @@ one wrong answer a pipeline cannot detect.
 `Unwrap` matters as much as `Code`. A carrier that hid the error it wraps would strip `error_kind`
 from exactly the failures that carry a code.
 
-`main` unwraps once, prints only if there is something to print, and exits:
+`run` in `main.go` unwraps once, prints only if there is something to print, and returns the code `main`
+exits with:
 
 ```go
-func main() {
-    app := cmd.NewApp()
+report(app.Out, err)
 
-    err := cmd.Execute(app)
-
-    report(app.Out, err)
-
-    os.Exit(int(exit.Of(err)))
-}
+return exit.Of(err)
 
 // report prints err, unless there is nothing to print.
 func report(w output.Writer, err error) {
@@ -599,8 +596,7 @@ func report(w output.Writer, err error) {
 }
 ```
 
-The guard is a function rather than four lines inline for one reason: `os.Exit` cannot be tested,
-and everything above it can. `main_test.go` drives `report` over each case — nil, a plain failure, a
+The guard is a function of its own so that it can be tested. `main_test.go` drives `report` over each case — nil, a plain failure, a
 carrier holding a failure, a silent carrier — and asserts what lands on stderr and what does not.
 
 Note which field the silence follows. It is `Err`, not `Code`: a carrier with `Code: exit.Skipped`
@@ -617,6 +613,28 @@ an `error_kind` on their final line.
 `os.Exit` belongs in `main` and nowhere else. It skips deferred cleanup, so called from inside a
 command it leaks temp files, unreleased locks, and unflushed writers. Return the error; let `main`
 decide.
+
+### Stopping on a signal
+
+The first Ctrl-C or SIGTERM cancels the context that every command runs under, rather than killing the
+process. An apply stops at the write it is on, a rate-limit wait ends immediately, and the `applied`
+record still goes to stdout, so an interrupted run says what it already changed. The write that was in
+flight is the one thing it cannot account for; the next run finds out, because a sync only writes what
+is still missing.
+
+- **A second signal kills the process.** The default handling is restored before the notice is
+  printed, so a run that hangs can always be stopped.
+- **The notice goes through the `Writer`, at warning level,** so a JSON run gets it as an object. It
+  comes from `App.Stopping`, which runs on another goroutine and stays silent until the flags are
+  parsed, because the writer is not final before that.
+- **The exit code is the signal's, `130` or `143`,** which is 128 plus the signal's number and what a shell
+  reports for a killed process. These are not outcome bits, although `130` has the drift bit set: check
+  for a code above 128 before testing one.
+- **The error the command returns goes to the debug log only.** It is the cancellation the user asked
+  for, not a failure.
+
+At the prune prompt, Ctrl-C is a key rather than a signal: it declines the prompt, writes nothing, and
+exits `1`.
 
 ## Testing
 

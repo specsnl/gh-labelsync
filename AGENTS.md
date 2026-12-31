@@ -181,7 +181,7 @@ tests or the Markdown checks.
 ```text
 labelsync/
 ├── action.yml                    # the GitHub Action that installs a released labelsync
-├── main.go                       # XDG init, cmd.Execute()
+├── main.go                       # Ctrl-C and SIGTERM, the single error print, os.Exit
 ├── test/                         # image.bats — acceptance checks for the published images
 └── internal/
     ├── labelsync/                # configuration.go (XDG paths), errors.go (sentinels + KindOf)

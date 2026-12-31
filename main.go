@@ -3,8 +3,12 @@
 package main
 
 import (
+	"context"
 	"errors"
+	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/specsnl/labelsync/internal/cmd"
 	"github.com/specsnl/labelsync/internal/util/exit"
@@ -18,11 +22,68 @@ import (
 func main() {
 	app := cmd.NewApp()
 
-	err := cmd.Execute(app)
+	os.Exit(int(run(app, func(ctx context.Context) error {
+		return cmd.ExecuteContext(ctx, app)
+	})))
+}
+
+// run calls execute with a context that the first Ctrl-C or SIGTERM cancels, so
+// an apply stops at the write it is on and still reports what it changed. A
+// second signal gets the default handling, which kills a run that does not stop.
+//
+// After a signal the exit code is the signal's, and the error execute returns
+// only goes to the debug log: it is the cancellation the user asked for.
+func run(app *cmd.App, execute func(context.Context) error) exit.Code {
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+
+	defer signal.Stop(signals)
+
+	ctx, cancel := context.WithCancelCause(context.Background())
+	watched := make(chan struct{})
+
+	go func() {
+		defer close(watched)
+
+		select {
+		case sig := <-signals:
+			// Before the notice, so a second Ctrl-C after it always kills.
+			signal.Stop(signals)
+			app.Stopping(sig)
+			cancel(stopped{sig})
+		case <-ctx.Done():
+		}
+	}()
+
+	err := execute(ctx)
+
+	// Waiting for the watcher settles the race with a late signal: the cause is
+	// either set by now or never will be.
+	cancel(nil)
+	<-watched
+
+	if s, ok := errors.AsType[stopped](context.Cause(ctx)); ok {
+		slog.Debug("stopped by a signal", "signal", s.sig.String(), "error", err)
+
+		return s.code()
+	}
 
 	report(app.Out, err)
 
-	os.Exit(int(exit.Of(err)))
+	return exit.Of(err)
+}
+
+// stopped is the cause of a context that a signal cancelled.
+type stopped struct{ sig os.Signal }
+
+func (s stopped) Error() string { return s.sig.String() + " signal received" }
+
+func (s stopped) code() exit.Code {
+	if s.sig == syscall.SIGTERM {
+		return exit.Terminated
+	}
+
+	return exit.Interrupted
 }
 
 // report prints err, unless there is nothing to print.
@@ -34,8 +95,7 @@ func main() {
 // Printing goes through the Writer, never fmt.Fprintln(os.Stderr, err), because
 // the Writer is what puts error_kind on the final line of a JSON run.
 //
-// It is a function rather than four lines inline so that a test can drive it;
-// the os.Exit above is the part that cannot be.
+// It is a function of its own so that a test can drive it.
 func report(w output.Writer, err error) {
 	if err == nil {
 		return
