@@ -196,7 +196,14 @@ func TestLoadFile_Malformed(t *testing.T) {
 func setupDirs(t *testing.T) dirs {
 	t.Helper()
 
-	wd := t.TempDir()
+	// macOS puts the temporary directory behind a symlink, and os.Getwd reports
+	// whichever spelling was changed into — so the path is resolved first, or the
+	// working-directory cases compare two spellings of the same directory.
+	wd, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatalf("resolving the working directory: %v", err)
+	}
+
 	xdgHome := t.TempDir()
 	other := t.TempDir()
 
@@ -210,16 +217,7 @@ func setupDirs(t *testing.T) dirs {
 		t.Fatalf("creating %s: %v", cfg, err)
 	}
 
-	// macOS resolves the temporary directory through a symlink, and os.Getwd
-	// reports the resolved path — so the expected paths have to be resolved
-	// too, or every working-directory case compares two spellings of the same
-	// directory.
-	resolved, err := filepath.EvalSymlinks(wd)
-	if err != nil {
-		t.Fatalf("resolving %s: %v", wd, err)
-	}
-
-	return dirs{wd: resolved, cfg: cfg, other: other}
+	return dirs{wd: wd, cfg: cfg, other: other}
 }
 
 // writeConfigs drops a parseable config file at each of the given names.
