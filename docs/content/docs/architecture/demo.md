@@ -36,7 +36,7 @@ labelsync sync --dry-run    # the plan: two renames each, one drifted descriptio
 ```
 
 The `clear` between the help and the run is the reason the closing frame is the plan and not a
-screen scrolled halfway through it. `Set Width 1240` is the other half of that: 118 columns is the
+screen scrolled halfway through it. `Set Width 1300` is the other half of that: 122 columns is the
 longest line `--help` prints, and anything narrower wraps it mid-word.
 
 They were chosen because they are almost, but not quite, identical: all three still carry `bug` and
