@@ -10,9 +10,9 @@ workflows:
         - 'docker/setup-buildx-action@v4.4.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
         - 'go-task/setup-task@v2.2.0'
-        - 'golangci/golangci-lint-action@v9.3.0'
+        - 'golangci/golangci-lint-action@v10.0.0'
         - 'goreleaser/goreleaser-action@v7.3.0'
-        - 'specsnl/github-actions@3.1.0'
+        - 'specsnl/github-actions@3.2.1'
     '.github/workflows/docs.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -121,9 +121,9 @@ dependencies:
         commit: 'sha1-a00fbb05ce67b35648be3c78cbc9fd85354c757e'
         owner_id: 26048825
         repo_id: 1054141549
-    'golangci/golangci-lint-action@v9.3.0':
-        ref: 'v9.3.0'
-        commit: 'sha1-ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a'
+    'golangci/golangci-lint-action@v10.0.0':
+        ref: 'v10.0.0'
+        commit: 'sha1-7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6'
         owner_id: 35628013
         repo_id: 232539879
     'goreleaser/goreleaser-action@v7.3.0':
@@ -136,9 +136,9 @@ dependencies:
         commit: 'sha1-d1c81a15d4e6dca7086a17b9c2565cb70fd576bf'
         owner_id: 30958501
         repo_id: 187902720
-    'specsnl/github-actions@3.1.0':
-        ref: '3.1.0'
-        commit: 'sha1-11f2471c0406375c19927844ecdb65c1c7292bda'
+    'specsnl/github-actions@3.2.1':
+        ref: '3.2.1'
+        commit: 'sha1-7d7bcdfbbb945039eac2a0a83107399a0fc71be7'
         owner_id: 146121041
         repo_id: 769923390
         uses:

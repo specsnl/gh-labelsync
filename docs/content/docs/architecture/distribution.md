@@ -158,7 +158,7 @@ jobs of configuration:
         runner:
           - { os: ubuntu-26.04, platform: linux/amd64 }
           - { os: ubuntu-26.04-arm, platform: linux/arm64 }
-    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.1.0
+    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.2.1
     with:
       image-name: ghcr.io/specsnl/labelsync
       target: binary
