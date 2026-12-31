@@ -71,25 +71,9 @@ It is a **cask**, not a formula: the tap ships the prebuilt binary rather than b
 on the user's machine. That is what makes the install a download instead of a Go toolchain
 requirement, and it is the same shape as `specs-cli`'s entry in the tap.
 
-Casks of unsigned binaries downloaded over HTTP carry macOS's quarantine attribute, which turns the
-first run into a Gatekeeper refusal. The cask therefore ships a pre-install hook, written in
-goreleaser's declarative `install_steps` DSL and rendered into the cask as a `preflight_steps` block:
-
-```ruby
-on_macos do
-  run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/labelsync"]
-end
-```
-
-goreleaser rewrites `{{ .StagedPath }}` into Homebrew's own `{{staged_path}}` placeholder, which the
-cask resolves at install time.
-
-Without it, `brew install` succeeds and the very next command fails — the worst possible split,
-because the failure surfaces nowhere near its cause.
-
 The cask also installs the bash, zsh and fish completions. `generate_completions_from_executable`
-makes Homebrew run `labelsync completion <shell>` during the install, which is why the quarantine
-hook runs *before* it: cleared afterwards, macOS would refuse the binary halfway through the install.
+makes Homebrew run `labelsync completion <shell>` during the install, so macOS has to accept the binary
+before the install is done; see [Signing and notarizing](#signing-and-notarizing).
 
 ### Stable and rc are two casks
 
@@ -115,17 +99,16 @@ candidate onto the stable that supersedes it rather than seeing nothing newer fo
 between series. Any pre-release token lands there, not just `rc.N` — a `-beta.1` tag publishes to
 `@rc` too, which under two static entries is the design rather than an accident of a template.
 
-The shared body — `repository`, `homepage`, `description`, `directory`, the completions, `hooks` — is a YAML
+The shared body — `repository`, `homepage`, `description`, `directory`, the completions — is a YAML
 anchor on the rc entry that the stable entry merges, so the two cannot drift; the entry order is what the
 anchor needs, since goreleaser rejects an unknown top-level key to hang one on. Stable overrides only
 `name` and adds `skip_upload`.
 
 `binaries: [labelsync]` on both entries is load-bearing. goreleaser defaults `binaries` to the cask
 *name*, so the rc entry would otherwise emit `binary "labelsync@rc"` while the archive contains
-`labelsync` — a cask that installs nothing, and one that contradicts its own quarantine hook, which
-is hardcoded to `{{ .StagedPath }}/labelsync`. Nothing goes red until someone tries to install an rc,
+`labelsync` — a cask that installs nothing. Nothing goes red until someone tries to install an rc,
 which is why `release_test.go` reads both entries back and asserts the tap coordinates, the
-`binaries` list, the quarantine hook, the completions, and the `skip_upload` split — the last being the whole channel
+`binaries` list, the completions, and the `skip_upload` split — the last being the whole channel
 policy, and invisible until a real tag.
 
 **The two casks cannot coexist.** Both link a command named `labelsync`, so installing
@@ -141,6 +124,39 @@ scoped to this repository alone. `HOMEBREW_TAP_GITHUB_TOKEN` is an organisation 
 access to the tap. It is read from the environment by the cask's `repository.token` template, which
 means an absent secret is not caught by `goreleaser check` or by a snapshot build — only by a real
 release, at the last step, after the GitHub release has already been created.
+
+## Signing and notarizing
+
+Homebrew quarantines what a cask downloads, and Gatekeeper then only runs a binary that is signed with a
+Developer ID and notarized by Apple. The `notarize` block in `.goreleaser.yml` does both, from the Linux
+runner, before the archives, the checksums and the casks are made. All of them therefore hold the signed
+binaries.
+
+It needs five organisation secrets, which have to be shared with this repository:
+
+| Secret                   | What it is                                                   |
+|--------------------------|--------------------------------------------------------------|
+| `MACOS_SIGN_P12`         | The Developer ID Application certificate, a `.p12` in base64 |
+| `MACOS_SIGN_PASSWORD`    | The password of that certificate                             |
+| `MACOS_NOTARY_KEY`       | The App Store Connect API key, a `.p8` in base64             |
+| `MACOS_NOTARY_KEY_ID`    | The ID of that key                                           |
+| `MACOS_NOTARY_ISSUER_ID` | The issuer ID of that key                                    |
+
+- **A release fails without them,** before the GitHub release and the casks are published, so an unsigned
+  binary never ships. The container images come from separate jobs and do not wait for this.
+- **Notarizing waits for Apple,** for at most 20 minutes. It usually takes about a minute; when Apple is
+  slower, rerun the job.
+- **A snapshot is not signed.** `task release:dry-run` needs none of the secrets, so only a real tag tests
+  the signing. `release_test.go` checks that the config and the workflow name the same five.
+
+Check an installed binary on a Mac; it reports `source=Notarized Developer ID`:
+
+```sh
+spctl -a -vv -t open --context context:primary-signature "$(which labelsync)"
+```
+
+Releases up to and including `v0.2.0` are not signed. Their casks cleared the quarantine attribute in an
+install hook instead.
 
 ## The container images
 
@@ -345,8 +361,8 @@ pre-release tag. What a local run proves about the tap is that each file names t
 the right `binary`; **which of the two a tag actually commits, nothing local shows** — only a real
 tag's workflow log, where a stable tag lands two commits in the tap and a pre-release lands one.
 
-Three things the local run cannot tell you, all because they only exist at publish time: which casks
-are uploaded, whether `HOMEBREW_TAP_GITHUB_TOKEN` is present, and whether the tap accepts the commit.
+Four things the local run cannot tell you, all because they only exist at publish time: whether the
+binaries can be signed and notarized, which casks are uploaded, whether `HOMEBREW_TAP_GITHUB_TOKEN` is present, and whether the tap accepts the commit.
 
 The images are not part of that: they do not go through goreleaser, and the `goreleaser` service has
 no docker socket to build them with. Two tasks cover them instead — `task image:build` loads both
@@ -423,7 +439,8 @@ by tag alone.
 ## macOS
 
 Half of the archives are for macOS, so CI runs the unit tests there as well, and compiles the binary for
-both operating systems on every pull request.
+both operating systems on every pull request. The macOS binaries are
+[signed and notarized](#signing-and-notarizing).
 
 ## The documentation site
 

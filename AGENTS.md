@@ -166,6 +166,9 @@ tests or the Markdown checks.
   changed one under Settings → Rules → Rulesets. A required check that no job reports blocks every
   merge, so renaming or removing a job in `ci.yml` means changing the ruleset too.
 
+- **A release fails without the five `MACOS_*` organisation secrets,** which sign and notarize the macOS
+  binaries. See [distribution.md](./docs/content/docs/architecture/distribution.md).
+
 - **User-facing output goes through `output.Writer`**, never `fmt.Println`. `log/slog` is a
   debug-only diagnostic channel on stderr, silent on a normal run, and is never used for reporting.
 

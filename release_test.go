@@ -16,6 +16,7 @@ import (
 // so this stays a view of the promises rather than a second copy of the file.
 type releaseConfig struct {
 	Builds []struct {
+		ID      string   `yaml:"id"`
 		Binary  string   `yaml:"binary"`
 		Goos    []string `yaml:"goos"`
 		Goarch  []string `yaml:"goarch"`
@@ -23,6 +24,22 @@ type releaseConfig struct {
 		Flags   []string `yaml:"flags"`
 		Ldflags []string `yaml:"ldflags"`
 	} `yaml:"builds"`
+	Notarize struct {
+		MacOS []struct {
+			Enabled string   `yaml:"enabled"`
+			IDs     []string `yaml:"ids"`
+			Sign    struct {
+				Certificate string `yaml:"certificate"`
+				Password    string `yaml:"password"`
+			} `yaml:"sign"`
+			Notarize struct {
+				IssuerID string `yaml:"issuer_id"`
+				KeyID    string `yaml:"key_id"`
+				Key      string `yaml:"key"`
+				Wait     bool   `yaml:"wait"`
+			} `yaml:"notarize"`
+		} `yaml:"macos"`
+	} `yaml:"notarize"`
 	HomebrewCasks []releaseCask `yaml:"homebrew_casks"`
 }
 
@@ -41,11 +58,6 @@ type releaseCask struct {
 	Completions struct {
 		Args []string `yaml:"args"`
 	} `yaml:"generate_completions_from_executable"`
-	Hooks struct {
-		Pre struct {
-			InstallSteps string `yaml:"install_steps"`
-		} `yaml:"pre"`
-	} `yaml:"hooks"`
 }
 
 func loadReleaseConfig(t *testing.T) releaseConfig {
@@ -188,19 +200,50 @@ func TestRelease_CaskNamesTheBinaryInTheArchive(t *testing.T) {
 	}
 }
 
-// macOS quarantines an unsigned binary downloaded over HTTP, so without the hook
-// `brew install` succeeds and the very next command is refused by Gatekeeper —
-// a failure that surfaces nowhere near its cause. It has to be the pre-install
-// hook, because Homebrew runs the binary during the install to generate the
-// completions.
-func TestRelease_CaskClearsTheQuarantineAttribute(t *testing.T) {
-	for name, cask := range loadCasks(t) {
-		install := cask.Hooks.Pre.InstallSteps
+// Homebrew quarantines what a cask downloads, and Gatekeeper then only runs a
+// binary that is signed with a Developer ID and notarized. A missing secret, or
+// one that is not passed on, only shows up in a real release.
+func TestRelease_MacBinariesAreSignedAndNotarized(t *testing.T) {
+	cfg := loadReleaseConfig(t)
 
-		for _, want := range []string{"xattr", "-dr", "com.apple.quarantine", "{{ .StagedPath }}/labelsync"} {
-			if !strings.Contains(install, want) {
-				t.Errorf("the %s pre-install hook does not mention %q:\n%s", name, want, install)
-			}
+	if len(cfg.Notarize.MacOS) != 1 {
+		t.Fatalf("want exactly one notarize.macos entry, got %d", len(cfg.Notarize.MacOS))
+	}
+
+	mac := cfg.Notarize.MacOS[0]
+
+	if want := []string{cfg.Builds[0].ID}; !slices.Equal(mac.IDs, want) {
+		t.Errorf("notarize ids = %v, want %v — goreleaser signs nothing for an id no build has", mac.IDs, want)
+	}
+
+	// Anything looser would let a release without the secrets ship unsigned.
+	if want := "{{ not .IsSnapshot }}"; mac.Enabled != want {
+		t.Errorf("notarize enabled = %q, want %q", mac.Enabled, want)
+	}
+
+	// Without the wait, goreleaser publishes before Apple has accepted anything.
+	if !mac.Notarize.Wait {
+		t.Error("notarize does not wait for Apple, so a rejected binary would ship")
+	}
+
+	workflow, err := os.ReadFile(".github/workflows/release.yml")
+	if err != nil {
+		t.Fatalf("read the release workflow: %v", err)
+	}
+
+	for secret, got := range map[string]string{
+		"MACOS_SIGN_P12":         mac.Sign.Certificate,
+		"MACOS_SIGN_PASSWORD":    mac.Sign.Password,
+		"MACOS_NOTARY_ISSUER_ID": mac.Notarize.IssuerID,
+		"MACOS_NOTARY_KEY_ID":    mac.Notarize.KeyID,
+		"MACOS_NOTARY_KEY":       mac.Notarize.Key,
+	} {
+		if want := "{{ .Env." + secret + " }}"; got != want {
+			t.Errorf("the notarize config reads %q, want %q", got, want)
+		}
+
+		if want := secret + ": ${{ secrets." + secret + " }}\n"; !strings.Contains(string(workflow), want) {
+			t.Errorf("the release workflow does not pass %s", secret)
 		}
 	}
 }
