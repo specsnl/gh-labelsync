@@ -383,7 +383,7 @@ func TestJSONWriter_TableKeepsValueTypes(t *testing.T) {
 
 	output.NewJSONWriter(&stdout, &bytes.Buffer{}).WriteTable(sampleTable())
 
-	first := strings.SplitN(stdout.String(), "\n", 2)[0]
+	first, _, _ := strings.Cut(stdout.String(), "\n")
 	if !strings.Contains(first, `"repositories":12`) {
 		t.Errorf("count was not emitted as a number: %q", first)
 	}

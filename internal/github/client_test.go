@@ -340,8 +340,7 @@ func TestClassifyRateLimitTypes(t *testing.T) {
 			return resp, err
 		})
 
-		var rateErr *gogithub.RateLimitError
-		if !errors.As(err, &rateErr) {
+		if _, ok := errors.AsType[*gogithub.RateLimitError](err); !ok {
 			t.Fatalf("Do() error = %v (%T), want a *github.RateLimitError", err, err)
 		}
 	})
@@ -361,8 +360,7 @@ func TestClassifyRateLimitTypes(t *testing.T) {
 			return resp, err
 		})
 
-		var abuseErr *gogithub.AbuseRateLimitError
-		if !errors.As(err, &abuseErr) {
+		if _, ok := errors.AsType[*gogithub.AbuseRateLimitError](err); !ok {
 			t.Fatalf("Do() error = %v (%T), want a *github.AbuseRateLimitError", err, err)
 		}
 	})

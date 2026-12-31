@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 	"sync"
-	"time"
 	"testing"
+	"time"
 
 	"github.com/specsnl/labelsync/internal/config"
 	"github.com/specsnl/labelsync/internal/labelsync"
@@ -496,9 +496,9 @@ func TestEnumerateBoundsConcurrency(t *testing.T) {
 	)
 
 	var (
-		mu      sync.Mutex
+		mu       sync.Mutex
 		inFlight int
-		peak    int
+		peak     int
 	)
 
 	client, _ := enumerator(t, func(w http.ResponseWriter, _ *http.Request) {
