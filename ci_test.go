@@ -91,8 +91,8 @@ func TestCI_ImageGuardCoversEveryPublishedStage(t *testing.T) {
 	}
 
 	runners := map[string]string{
-		"linux/amd64": "ubuntu-24.04",
-		"linux/arm64": "ubuntu-24.04-arm",
+		"linux/amd64": "ubuntu-26.04",
+		"linux/arm64": "ubuntu-26.04-arm",
 	}
 
 	for _, runner := range job.Strategy.Matrix.Runner {

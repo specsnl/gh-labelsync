@@ -10,31 +10,33 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-24.04
+    name: Release
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-go@v7
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
 
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cache/go/pkg/mod
-            ~/.cache/go/build
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
+      - name: Read the goreleaser version from compose.yml
+        id: goreleaser
+        run: |
+          image=$(yq --exit-status '.services.goreleaser.image' compose.yml)
+          echo "version=${image##*:}" >> "$GITHUB_OUTPUT"
 
-      - uses: goreleaser/goreleaser-action@v7
+      - name: Release
+        uses: goreleaser/goreleaser-action@v7.3.0
         with:
           distribution: goreleaser
-          version: '~> v2'
+          version: ${{ steps.goreleaser.outputs.version }}
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,11 +53,11 @@ jobs:
       fail-fast: false
       matrix:
         runner:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             platform: linux/amd64
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             platform: linux/arm64
-    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.0.2
+    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.1.0
     with:
       runs-on: ${{ matrix.runner.os }}
       platform: ${{ matrix.runner.platform }}
@@ -68,9 +70,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: specsnl/github-actions/.github/workflows/merge-go-cli.yml@3.0.2
+    uses: specsnl/github-actions/.github/workflows/merge-go-cli.yml@3.1.0
     with:
-      runs-on: ubuntu-24.04
+      runs-on: ubuntu-26.04
       image-name: ghcr.io/specsnl/labelsync
       target: binary
 
@@ -82,11 +84,11 @@ jobs:
       fail-fast: false
       matrix:
         runner:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             platform: linux/amd64
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             platform: linux/arm64
-    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.0.2
+    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.1.0
     with:
       runs-on: ${{ matrix.runner.os }}
       platform: ${{ matrix.runner.platform }}
@@ -99,9 +101,9 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: specsnl/github-actions/.github/workflows/merge-go-cli.yml@3.0.2
+    uses: specsnl/github-actions/.github/workflows/merge-go-cli.yml@3.1.0
     with:
-      runs-on: ubuntu-24.04
+      runs-on: ubuntu-26.04
       image-name: ghcr.io/specsnl/labelsync
       target: debian
       variant: debian
