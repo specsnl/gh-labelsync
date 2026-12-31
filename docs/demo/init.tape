@@ -15,7 +15,7 @@ Set FontSize 16
 Set Width 1100
 # Tall enough to hold the whole scaffold plus the two commands above it, so the
 # closing frame shows what produced the file.
-Set Height 1110
+Set Height 1220
 Set Padding 20
 Set TypingSpeed 45ms
 Set WindowBar Colorful

@@ -26,24 +26,27 @@ it shows has changed, so a "record everything" target would dirty GIFs nobody as
 
 ## What `labelsync.tape` records
 
-The command surface, then two commands against three **public** repositories that carry GitHub's
-stock labels — `specsnl/php83`, `specsnl/php84`, and `specsnl/php85`:
+The command surface, then two commands against three **public** repositories that carry the same few
+labels — `specsnl/php83`, `specsnl/php84`, and `specsnl/php85`:
 
 ```sh
 labelsync --help            # what the tool offers, cleared from the frame before the run
 labelsync groups            # the three repositories the config selects, and where from
-labelsync sync --dry-run    # the plan: two renames each, one drifted description, the rest in sync
+labelsync sync --dry-run    # the plan: two renames and one new label each, the rest in sync
 ```
 
 The `clear` between the help and the run is the reason the closing frame is the plan and not a
 screen scrolled halfway through it. `Set Width 1300` is the other half of that: 122 columns is the
 longest line `--help` prints, and anything narrower wraps it mid-word.
 
-They were chosen because they are almost, but not quite, identical: all three still carry `bug` and
-`enhancement`, which the demo config renames, and `php85`'s `docker` label describes itself as
-"update docker code" where the other two say "Docker". That is one real, unstaged instance of every
-row kind the planner can emit — a rename, an update, and a repository already in sync — on live
-data, with nothing set up for the camera.
+All three still carry `bug` and `enhancement`, which the demo config renames, and none has the
+`dependencies` label it asks for. `docker`, `documentation` and `github-actions` match the config as they
+are. That is every row kind an append run can print — a rename, an update, a create, and a label already in
+sync — on live data, with nothing set up in the repositories.
+
+The config follows the repositories, so it goes stale when they change. When the plan fills up with rows that
+say nothing, bring `docs/demo/labels.yml` back in line with their labels before recording, and check that
+the README still describes what the GIF shows.
 
 ### Both commands are read-only
 
