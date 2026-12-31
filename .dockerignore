@@ -14,6 +14,7 @@ test
 .goreleaser.yml
 .hadolint.yml
 .markdownlint-cli2.yaml
+action.yml
 AGENTS.md
 CLAUDE.md
 compose.yml

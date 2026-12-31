@@ -22,15 +22,16 @@ const batsPath = "test/image.bats"
 // The CI workflow, in the shape these tests read it. As elsewhere, the fields
 // left out are the ones nothing is asserted about.
 type ciWorkflow struct {
-	Jobs map[string]struct {
-		RunsOn   string `yaml:"runs-on"`
-		Strategy struct {
-			Matrix struct {
-				Target []string       `yaml:"target"`
-				Runner []matrixRunner `yaml:"runner"`
-			} `yaml:"matrix"`
-		} `yaml:"strategy"`
-		Steps []ciStep `yaml:"steps"`
+	Jobs struct {
+		Image *struct {
+			Strategy struct {
+				Matrix struct {
+					Target []string       `yaml:"target"`
+					Runner []matrixRunner `yaml:"runner"`
+				} `yaml:"matrix"`
+			} `yaml:"strategy"`
+			Steps []ciStep `yaml:"steps"`
+		} `yaml:"image"`
 	} `yaml:"jobs"`
 }
 
@@ -54,8 +55,8 @@ func loadCIWorkflow(t *testing.T) ciWorkflow {
 		t.Fatalf("parse %s: %v", ciWorkflowPath, err)
 	}
 
-	if _, ok := workflow.Jobs["image"]; !ok {
-		t.Fatalf("%s has no `image` job; jobs are %v", ciWorkflowPath, slices.Sorted(maps.Keys(workflow.Jobs)))
+	if workflow.Jobs.Image == nil {
+		t.Fatalf("%s has no `image` job", ciWorkflowPath)
 	}
 
 	return workflow
@@ -66,7 +67,7 @@ func loadCIWorkflow(t *testing.T) ciWorkflow {
 func (w ciWorkflow) step(t *testing.T, needle string) ciStep {
 	t.Helper()
 
-	for _, step := range w.Jobs["image"].Steps {
+	for _, step := range w.Jobs.Image.Steps {
 		if strings.Contains(step.Uses, needle) || strings.Contains(step.Run, needle) {
 			return step
 		}
@@ -82,7 +83,7 @@ func (w ciWorkflow) step(t *testing.T, needle string) ciStep {
 // the point is to *run* the binary: a build that only compiles the foreign
 // architecture proves nothing about the image it produced.
 func TestCI_ImageGuardCoversEveryPublishedStage(t *testing.T) {
-	job := loadCIWorkflow(t).Jobs["image"]
+	job := loadCIWorkflow(t).Jobs.Image
 
 	want := slices.Sorted(maps.Values(publishedTargets))
 

@@ -24,6 +24,8 @@ Or `go install github.com/specsnl/labelsync@latest`, or a `tar.gz` from the
 labelsync version
 ```
 
+In a GitHub Actions workflow, use [the action]({{< ref "./ci.md#with-the-action" >}}).
+
 The cask also installs the bash, zsh and fish completions; see
 [Homebrew's shell completion guide](https://docs.brew.sh/Shell-Completion) if your shell does not pick
 them up. Installed another way, `labelsync completion --help` explains how to load them.

@@ -190,3 +190,54 @@ jobs:
           EXPECTED_VERSION: ci-${{ github.sha }}
           TARGET: ${{ matrix.target }}
         run: bats test/image.bats
+
+  action:
+    name: Action (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - macos-26
+          - macos-26-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Find the latest stable release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install the latest release
+        uses: ./
+
+      - name: Check that labelsync is on the PATH
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: labelsync --version | grep -Fx "${TAG#v}"
+
+      - name: Install a given version
+        uses: ./
+        with:
+          version: v0.1.0
+
+      - name: Check the installed version
+        run: labelsync --version | grep -Fx 0.1.0
+
+      - name: Install a version that does not exist
+        id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          version: v0.0.0
+
+      - name: Check that the missing version failed
+        env:
+          OUTCOME: ${{ steps.missing.outcome }}
+        run: test "$OUTCOME" = failure

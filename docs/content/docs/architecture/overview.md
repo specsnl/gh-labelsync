@@ -15,6 +15,7 @@ Full rationale, prior art, and the algorithm in detail:
 
 ```text
 labelsync/
+├── action.yml                    # the GitHub Action that installs a released labelsync
 ├── main.go                       # XDG init, cmd.Execute()
 ├── go.mod
 └── internal/

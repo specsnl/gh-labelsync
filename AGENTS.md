@@ -65,8 +65,8 @@ rewriting the tree mid-check. Run `task tidy` to apply it. CI runs the same chec
 tests` job, and `lint:docker` — the task itself, so the hadolint version stays pinned once, in
 `compose.yml` — in the `Dockerfile lint` job.
 
-Three checks only run in CI: the unit tests on macOS, the comparison of the Go version in `go.mod`
-with the one in the `Dockerfile`, and the verification of `actions.lock`.
+Four checks only run in CI: the unit tests on macOS, the comparison of the Go version in `go.mod`
+with the one in the `Dockerfile`, the verification of `actions.lock`, and the action in `action.yml`.
 
 `task build` runs `task lint` first, so a green build implies a green lint — but it does not run the
 tests or the Markdown checks.
@@ -180,6 +180,7 @@ tests or the Markdown checks.
 
 ```text
 labelsync/
+├── action.yml                    # the GitHub Action that installs a released labelsync
 ├── main.go                       # XDG init, cmd.Execute()
 ├── test/                         # image.bats — acceptance checks for the published images
 └── internal/

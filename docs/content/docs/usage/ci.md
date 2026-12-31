@@ -167,9 +167,34 @@ jobs:
 - **`permissions: contents: read`** is all the job needs from the automatic token; every write goes
   through the PAT.
 
+### With the action
+
+This repository is also an action that installs `labelsync` on a Linux or macOS runner, `amd64` or `arm64`, and
+adds it to the `PATH`. It can replace the `go install` step: it needs no Go, checks the download against the
+release's `checksums.txt`, and the binary reports its real version.
+
+```yaml
+      - name: Install labelsync
+        uses: specsnl/labelsync@v1.2.3
+```
+
+Replace `v1.2.3` with a [release](https://github.com/specsnl/labelsync/releases). The action was added after
+`v0.2.0`, so that tag and older ones do not work in `uses:`.
+
+| Called with                          | Installs                  |
+|--------------------------------------|---------------------------|
+| The `version` input                  | that version              |
+| A release tag, such as `@v1.2.3`     | that release              |
+| Anything else: a commit SHA, `@main` | the latest stable release |
+
+The tag is also the version, so Dependabot raises both at once. Pinning the action to a commit SHA does not
+pin `labelsync`; set `version` as well.
+
+The action needs no token. Running `labelsync` does: see [The token](#the-token).
+
 ### From a container image
 
-The alternative to installing a toolchain is pulling one. Two images are published to GHCR on every
+The alternative to installing labelsync is pulling it. Two images are published to GHCR on every
 release, as one package with two variants:
 
 | Image                                  | Contents                                                                  |

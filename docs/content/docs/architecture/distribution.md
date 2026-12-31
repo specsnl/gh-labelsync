@@ -158,6 +158,29 @@ spctl -a -vv -t open --context context:primary-signature "$(which labelsync)"
 Releases up to and including `v0.2.0` are not signed. Their casks cleared the quarantine attribute in an
 install hook instead.
 
+## The GitHub Action
+
+[`action.yml`](https://github.com/specsnl/labelsync/blob/main/action.yml) in the repository root makes the
+repository itself an action, `specsnl/labelsync@<tag>`, that installs a released binary on a runner. How to
+use it is in [Running in CI]({{< ref "../usage/ci.md#with-the-action" >}}). Pushing a tag publishes it; goreleaser
+has no part in it.
+
+- **The tag is the version.** Without a `version` input the action installs the release of the tag it was
+  called with, so there is one version to pin and Dependabot raises it. Called by commit SHA, branch or path
+  there is no such tag, and it installs the latest stable release.
+- **It depends on the names of the archives.** `labelsync_<os>_<arch>.tar.gz` and `checksums.txt` come from
+  `.goreleaser.yml`, and `release_test.go` fails when the two files differ.
+- **It uses the download URLs, not the API,** so it needs no token and has no rate limit.
+- **The tag exists before its archives do.** Until the `release` job is done, the action fails on a freshly
+  pushed tag.
+- **It checks that each download exists and is not empty,** because the curl on macOS exits `0` on a 404
+  when `--retry` is set. The checksum is checked with `sha256sum` or `shasum`: macOS has the latter, a slim
+  Linux container only the former.
+
+The `Action (...)` jobs in `ci.yml` run it on every platform a release ships. They install published
+releases rather than the code of the pull request, so the ruleset does not require them: a broken release
+would otherwise block its own fix.
+
 ## The container images
 
 Both images come out of the same

@@ -24,6 +24,13 @@ type releaseConfig struct {
 		Flags   []string `yaml:"flags"`
 		Ldflags []string `yaml:"ldflags"`
 	} `yaml:"builds"`
+	Archives []struct {
+		Formats      []string `yaml:"formats"`
+		NameTemplate string   `yaml:"name_template"`
+	} `yaml:"archives"`
+	Checksum struct {
+		NameTemplate string `yaml:"name_template"`
+	} `yaml:"checksum"`
 	Notarize struct {
 		MacOS []struct {
 			Enabled string   `yaml:"enabled"`
@@ -244,6 +251,32 @@ func TestRelease_MacBinariesAreSignedAndNotarized(t *testing.T) {
 
 		if want := secret + ": ${{ secrets." + secret + " }}\n"; !strings.Contains(string(workflow), want) {
 			t.Errorf("the release workflow does not pass %s", secret)
+		}
+	}
+}
+
+// The action builds the names of the files it downloads itself. Changing them
+// in .goreleaser.yml alone would break it, and only after the next release.
+func TestRelease_ActionDownloadsWhatGoreleaserPublishes(t *testing.T) {
+	cfg := loadReleaseConfig(t)
+
+	if len(cfg.Archives) != 1 || !slices.Equal(cfg.Archives[0].Formats, []string{"tar.gz"}) {
+		t.Fatalf("archives = %+v, want one entry of tar.gz files", cfg.Archives)
+	}
+
+	name := strings.NewReplacer("{{ .Os }}", "${os}", "{{ .Arch }}", "${arch}").Replace(cfg.Archives[0].NameTemplate)
+
+	action, err := os.ReadFile("action.yml")
+	if err != nil {
+		t.Fatalf("read action.yml: %v", err)
+	}
+
+	for _, want := range []string{
+		`archive="` + name + `.tar.gz"`,
+		`for file in "$archive" ` + cfg.Checksum.NameTemplate + `; do`,
+	} {
+		if !strings.Contains(string(action), want) {
+			t.Errorf("action.yml lacks %q; change the names in .goreleaser.yml and action.yml together", want)
 		}
 	}
 }
