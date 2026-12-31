@@ -166,6 +166,10 @@ tests or the Markdown checks.
   changed one under Settings → Rules → Rulesets. A required check that no job reports blocks every
   merge, so renaming or removing a job in `ci.yml` means changing the ruleset too.
 
+- **The docs list every command, flag, package, and direct dependency.** `docs_test.go` compares
+  `commands.md`, `overview.md`, and `library-decisions.md` with the code, so adding or removing one means
+  changing the page too.
+
 - **A release fails without the five `MACOS_*` organisation secrets,** which sign and notarize the macOS
   binaries. See [distribution.md](./docs/content/docs/architecture/distribution.md).
 

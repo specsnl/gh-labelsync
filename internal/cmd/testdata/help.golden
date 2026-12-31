@@ -1,0 +1,33 @@
+labelsync synchronises GitHub issue/PR labels across a configured set of
+repositories, using a local YAML file as the source of truth.
+
+Use "labelsync <command> --help" for more information about a command.
+
+Usage:
+  labelsync [flags]
+  labelsync [command]
+
+Available Commands:
+  cache       Inspect and clear the ETag cache
+  completion  Generate the autocompletion script for the specified shell
+  export      Dump a repository's labels as config YAML
+  groups      Resolve and list group to repository membership
+  help        Help about any command
+  init        Scaffold a labels.yml
+  schema      Print the config file's JSON Schema
+  sync        Reconcile labels against the config
+  version     Print the labelsync version
+
+Flags:
+      --concurrency int         Maximum repositories read in parallel (default 8)
+  -c, --config string           Path to the config file (default: ./labels.yml, then the XDG config directory)
+      --debug[=true|false]      Write debug diagnostics to stderr
+  -h, --help[=true|false]       help for labelsync
+      --max-wait duration       Longest a rate-limit backoff may sleep before the run fails (default 15m0s)
+      --no-cache[=true|false]   Ignore the ETag cache for this run
+  -o, --output string           Output format: "pretty" or "json" (default "pretty")
+      --token string            GitHub token (discouraged: visible in shell history and process lists — prefer GH_TOKEN)
+      --version[=true|false]    Print the version and exit (same as: version --dont-prettify)
+      --write-rate int          Maximum label writes per minute (default 70)
+
+Use "labelsync [command] --help" for more information about a command.

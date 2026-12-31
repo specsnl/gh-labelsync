@@ -33,7 +33,10 @@ labelsync/
         ├── exit/                 # exit codes
         ├── output/               # Writer (pretty + NDJSON), table renderers, slog setup
         └── progress/             # the status line drawn on stderr during long phases
+            └── progresstest/     # the recorder that stands in for it in tests
 ```
+
+`docs_test.go` compares this tree with the code: every path in it exists, and every package is in it.
 
 The design plan sketched a `util/validate/` for shared validators. It was never built: every rule
 belongs to the package that has to establish it anyway — label and rename rules to
