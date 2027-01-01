@@ -75,6 +75,11 @@ RUN set -eux; \
 
 ENV BATS_LIB_PATH=/usr/lib/bats
 
+# Latest version: https://github.com/charmbracelet/vhs/pkgs/container/vhs
+FROM ghcr.io/charmbracelet/vhs:v2.0.1 AS vhs
+
+COPY --from=base /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+
 # Latest version: https://hub.docker.com/_/debian/tags
 FROM debian:13.8-slim AS debian
 

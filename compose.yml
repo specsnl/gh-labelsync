@@ -135,11 +135,12 @@ services:
   vhs:
     profiles: ["demo"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
-    # Latest version: https://github.com/charmbracelet/vhs/pkgs/container/vhs
-    image: ghcr.io/charmbracelet/vhs:v0.12.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: vhs
     working_dir: /src/docs/demo
     environment:
-      # The image expects root; ttyd needs a writable HOME under the host user.
       HOME: /tmp
       # Required even though the recording only reads: labelsync has no
       # anonymous path, and `gh` is not installed here to resolve one.

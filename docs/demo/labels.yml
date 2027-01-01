@@ -39,13 +39,13 @@ labels:
     description: "Pull requests that update a dependency file"
 
   - name: "docker"
-    color: "21ceff"
-    description: "Pull requests that update Docker code"
+    color: "2496ed"
+    description: "Pull requests that update docker code"
 
-  - name: "github_actions"
-    color: "000000"
+  - name: "github-actions"
+    color: "04b2b6"
     description: "Pull requests that update GitHub Actions code"
 
   - name: "documentation"
-    color: "0075ca"
+    color: "999999"
     description: "Improvements or additions to documentation"

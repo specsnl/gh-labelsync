@@ -15,8 +15,8 @@ should have them. Running it twice changes nothing the second time.
 
 ![labelsync selecting three repositories and printing the plan for them](./docs/static/demo/labelsync.gif)
 
-The command surface, then a real dry run against three public repositories — two renames each, one
-drifted description, and everything else already in sync. It writes nothing, and the exit code
+The command surface, then a real dry run against three public repositories — in each, two
+renames, one label to create, and the rest already in sync. It writes nothing, and the exit code
 carries the `2` bit because it found drift.
 
 ```yaml
