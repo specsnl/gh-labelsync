@@ -36,10 +36,10 @@ func newExportCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "export <owner/repo>",
 		Short: "Dump a repository's labels as config YAML",
-		Long: `Write a repository's current labels as a labelsync config file.
+		Long: app.help(`Write a repository's current labels as a labelsync config file.
 
-  labelsync export specsnl/gh-labelsync                 # to stdout
-  labelsync export specsnl/gh-labelsync --out labels.yml
+  {command} export specsnl/gh-labelsync                 # to stdout
+  {command} export specsnl/gh-labelsync --out labels.yml
 
 Run this before the first sync against repositories that already have labels.
 Descriptions are authoritative: a label whose description your config does not
@@ -52,7 +52,7 @@ config, so export, edit, export is a diff of your edits and nothing else.
 It validates clean, with one exception it flags rather than hides: a repository
 holding two labels of the same colour is exported as it is, with a comment on
 both. Colours have to be unique across a config file, so that is an edit only a
-human can make — being told which two to look at is the whole point.`,
+human can make — being told which two to look at is the whole point.`),
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			out, _ := cmd.Flags().GetString(flagOut)

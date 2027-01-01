@@ -25,7 +25,7 @@ import (
 func run(t *testing.T, extra []*cobra.Command, args ...string) (*cmd.App, string, string, error) {
 	t.Helper()
 
-	return runApp(t, cmd.NewApp(), extra, args...)
+	return runApp(t, cmd.NewApp(labelsync.AppName), extra, args...)
 }
 
 // runApp is run over an App a test has already prepared — one pointed at a fake
@@ -275,7 +275,7 @@ func TestRoot_GeneratesTheCompletionsTheCasksInstall(t *testing.T) {
 // Without SilenceUsage every runtime failure drags the usage block along;
 // without SilenceErrors Cobra prints its own copy, which carries no error_kind.
 func TestRoot_SilencesUsageAndErrors(t *testing.T) {
-	root := cmd.NewRootCmd(cmd.NewApp())
+	root := cmd.NewRootCmd(cmd.NewApp(labelsync.AppName))
 	if !root.SilenceUsage || !root.SilenceErrors {
 		t.Fatalf("SilenceUsage = %v, SilenceErrors = %v, want both true", root.SilenceUsage, root.SilenceErrors)
 	}

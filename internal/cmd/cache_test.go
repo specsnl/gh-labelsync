@@ -27,7 +27,7 @@ func cacheApp(t *testing.T) (*cmd.App, string) {
 	root := t.TempDir()
 	dir := filepath.Join(root, "labelsync")
 
-	app := cmd.NewApp()
+	app := cmd.NewApp(labelsync.AppName)
 	app.CacheRoot = root
 	app.CacheDir = dir
 	app.Now = func() time.Time { return fixedNow }
@@ -229,7 +229,7 @@ func TestCache_RefusesADirectoryOutsideTheCacheHome(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			for _, sub := range []string{"info", "clear"} {
-				app := cmd.NewApp()
+				app := cmd.NewApp(labelsync.AppName)
 				app.CacheRoot = root
 				app.CacheDir = dir
 
@@ -256,7 +256,7 @@ func TestCache_RefusalRemovesNothing(t *testing.T) {
 		t.Fatalf("seeding the file: %v", err)
 	}
 
-	app := cmd.NewApp()
+	app := cmd.NewApp(labelsync.AppName)
 	app.CacheRoot = t.TempDir()
 	app.CacheDir = outside
 

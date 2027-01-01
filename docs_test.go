@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 const (
@@ -30,7 +31,7 @@ func TestDocs_Commands(t *testing.T) {
 
 	var want []string
 
-	for _, c := range cmd.NewRootCmd(cmd.NewApp()).Commands() {
+	for _, c := range cmd.NewRootCmd(cmd.NewApp(labelsync.AppName)).Commands() {
 		want = append(want, c.CommandPath())
 
 		for _, sub := range c.Commands() {
@@ -46,7 +47,7 @@ func TestDocs_Commands(t *testing.T) {
 // Every flag is in the section of the command that defines it, and the flags in
 // a table exist.
 func TestDocs_Flags(t *testing.T) {
-	root := cmd.NewRootCmd(cmd.NewApp())
+	root := cmd.NewRootCmd(cmd.NewApp(labelsync.AppName))
 
 	global := section(t, commandsPage, "## Global flags")
 

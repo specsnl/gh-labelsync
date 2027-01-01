@@ -18,6 +18,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -50,9 +51,14 @@ const (
 // persistent flags.
 //
 // Every command is built with the App and closes over it, so a test constructs
-// one App, points it at buffers, and drives the tree. The zero-argument
-// [NewApp] is what main uses.
+// one App, points it at buffers, and drives the tree. [NewApp] is what main
+// uses.
 type App struct {
+	// CommandName is what the user types to run the tool: labelsync.AppName, or
+	// "gh " and that name for the gh extension. Help, examples and hints show it;
+	// text that names the tool, and every generated file, uses the plain name.
+	CommandName string
+
 	// Out is the single channel for user-facing output. It is replaced in the
 	// root's PersistentPreRunE with a writer over the command's own streams, once
 	// --output has been parsed.
@@ -224,15 +230,22 @@ func (a *App) now() time.Time {
 	return time.Now()
 }
 
-// NewApp creates an App with the flag defaults and a silent logger.
+// help fills in {command}, the command the user can type, in a help text.
+func (a *App) help(text string) string {
+	return strings.ReplaceAll(text, "{command}", a.CommandName)
+}
+
+// NewApp creates an App with the flag defaults and a silent logger, for a tool
+// the user runs as commandName.
 //
 // Out is a pretty writer over os.Stdout and os.Stderr, and LogLevel is silent.
 // Both are placeholders for the window before flags are parsed — a failure
 // during parsing still has somewhere to go — and both are replaced in
 // PersistentPreRunE by equivalents over the command's own streams. A command
 // that reads app.Out is therefore always reading the test's buffers under test.
-func NewApp() *App {
+func NewApp(commandName string) *App {
 	return &App{
+		CommandName: commandName,
 		Out:         output.NewDefaultPrettyWriter(),
 		Stdout:      os.Stdout,
 		Stderr:      os.Stderr,

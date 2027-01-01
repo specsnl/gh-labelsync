@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
@@ -39,12 +40,20 @@ func ExecuteContext(ctx context.Context, app *App) error {
 // that the output really is captured.
 func NewRootCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "labelsync",
+		Use:   labelsync.AppName,
 		Short: "Synchronise GitHub labels across repositories from a YAML file",
-		Long: `labelsync synchronises GitHub issue/PR labels across a configured set of
+		Long: app.help(`labelsync synchronises GitHub issue/PR labels across a configured set of
 repositories, using a local YAML file as the source of truth.
 
-Use "labelsync <command> --help" for more information about a command.`,
+Use "{command} <command> --help" for more information about a command.`),
+
+		// Cobra takes a command's name from the first word of Use, which would
+		// make it "gh" for the extension.
+		Annotations: map[string]string{cobra.CommandDisplayNameAnnotation: app.CommandName},
+
+		// gh completes the name of an extension, never its subcommands or flags,
+		// so the scripts do nothing there.
+		CompletionOptions: cobra.CompletionOptions{HiddenDefaultCmd: app.CommandName != labelsync.AppName},
 
 		// Without SilenceUsage every runtime failure appends the full usage block
 		// after the message. Usage helps with a bad flag, not with "repository is

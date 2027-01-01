@@ -107,7 +107,10 @@ delete — `huh.MultiSelect` on a terminal, `--yes` without one, and a refusal
   so a test builds the same tree and points `SetOut` / `SetErr` at buffers.
 - **`app.go`** holds the `App`: the output writer, the handle on the debug log level, and the
   resolved persistent-flag values. Every command closes over one, so a test constructs a single
-  `App` and drives the whole tree through it.
+  `App` and drives the whole tree through it. `App.CommandName` is what the user types, `labelsync` or
+  `gh labelsync`. `main` derives it once from the name of the executable, because `gh` saves an extension
+  under its repository name, `gh-labelsync`. Help texts write it as `{command}`. Text that names the tool, and
+  the files `export` and `init` write, always say `labelsync`, so they do not depend on the install route.
 - **`init.go`** writes the starter config. The file it writes belongs to `internal/config` —
   `config.Scaffold()` — so it is validated by that package's own suite rather than being a string
   literal here that nothing checks; see

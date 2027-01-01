@@ -25,17 +25,17 @@ func newInitCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init",
 		Short: "Scaffold a labels.yml",
-		Long: `Write a starter labels.yml into the working directory.
+		Long: app.help(`Write a starter labels.yml into the working directory.
 
 The scaffolded file is a worked example: a group per source kind, the defaults
 that decide which labels a group gets, a rename, and four labels. Edit it, then
 check what it would do before it does anything:
 
-  labelsync groups              # which repositories each group resolves to
-  labelsync sync --dry-run      # what would change, without writing anything
+  {command} groups              # which repositories each group resolves to
+  {command} sync --dry-run      # what would change, without writing anything
 
 --config chooses where the file goes: a path writes there, a directory writes
-labels.yml inside it. An existing file is never overwritten without --force.`,
+labels.yml inside it. An existing file is never overwritten without --force.`),
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			force, _ := cmd.Flags().GetBool(flagForce)
@@ -68,7 +68,7 @@ func runInit(app *App, force bool) error {
 	}
 
 	app.Out.WriteResult(initRow{Path: path}, "wrote %s", path)
-	app.Out.Info("edit it, then run: labelsync sync --dry-run")
+	app.Out.Info("edit it, then run: %s sync --dry-run", app.CommandName)
 
 	return nil
 }

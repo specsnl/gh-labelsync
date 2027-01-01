@@ -13,6 +13,9 @@ labelsync [flags] <command>
 
 `labelsync --help` prints the tree; `labelsync <command> --help` prints one command.
 
+Installed as a `gh` extension, the command is `gh labelsync`, and the help and the hints say so. These pages write
+`labelsync`; everything else is the same.
+
 ## Global flags
 
 Every command accepts these.
