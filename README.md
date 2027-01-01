@@ -67,16 +67,24 @@ What it does, in one list:
 
 ## Install
 
+As an extension of the [GitHub CLI](https://cli.github.com), where the command is `gh labelsync`:
+
+```sh
+gh extension install specsnl/gh-labelsync
+```
+
+Or standalone, as `labelsync`, with shell completions:
+
 ```sh
 brew install specsnl/tap/labelsync
 ```
 
-Or `go install github.com/specsnl/gh-labelsync@latest`, or download a `tar.gz` for your platform from
+Both are the same tool, and these pages write `labelsync`. You can also download a `tar.gz` for your platform from
 the [releases page](https://github.com/specsnl/gh-labelsync/releases) — Linux and macOS, amd64 and
 arm64.
 
-In a GitHub Actions workflow, this repository is the
-[action](https://labelsync.specs.dev/docs/usage/ci/#with-the-action) that installs it.
+In a GitHub Actions workflow, install the extension or use the
+[action](https://labelsync.specs.dev/docs/usage/ci/#with-the-action) in this repository.
 
 In a container, `docker run --rm ghcr.io/specsnl/labelsync:0.1 --help` — with a `:0.1-debian` variant
 of every tag for when a step needs a shell.

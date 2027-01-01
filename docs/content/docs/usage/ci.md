@@ -143,15 +143,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install labelsync
-        run: go install github.com/specsnl/gh-labelsync@latest
+        run: gh extension install specsnl/gh-labelsync --pin v1.2.3
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Check for drift
         if: github.event_name == 'pull_request'
-        run: labelsync sync --dry-run --output=json
+        run: gh labelsync sync --dry-run --output=json
 
       - name: Apply
         if: github.event_name != 'pull_request'
-        run: labelsync sync --output=json
+        run: gh labelsync sync --output=json
 ```
 
 - **The pull-request step is a check, not a preview.** It exits `2` when the committed config and
@@ -163,9 +165,13 @@ jobs:
   does nothing at all and exits `0`.
 - **The token is job-level, not step-level**, so there is one place to change it and no step that
   quietly runs without it.
-- **`go install` is the line to copy.** The real file builds the binary from its own checkout
-  instead, so a pull request is checked by the labelsync in the commit under test — which only makes
-  sense in this repository.
+- **Pin the extension to a [release](https://github.com/specsnl/gh-labelsync/releases).** Replace `v1.2.3` with one
+  newer than `v0.2.0`: older ones cannot be installed as an extension. `gh` passes the exit code of `labelsync`
+  through.
+- **The install step has a token of its own.** `gh` needs one to download a release, and the automatic token is
+  enough for that.
+- **The real file builds `labelsync` from its own checkout** instead of installing it, so a pull request is checked
+  by the commit under test. That only makes sense in this repository.
 - **`cancel-in-progress: false`**, because an apply halfway through its writes has to finish. The
   check writes nothing and could be cancelled, but splitting the policy by event takes a second
   workflow to say.
@@ -175,8 +181,8 @@ jobs:
 ### With the action
 
 This repository is also an action that installs `labelsync` on a Linux or macOS runner, `amd64` or `arm64`, and
-adds it to the `PATH`. It can replace the `go install` step: it needs no Go, checks the download against the
-release's `checksums.txt`, and the binary reports its real version.
+adds it to the `PATH`. It can replace the install step above: it needs no token, checks the download against the
+release's `checksums.txt`, and Dependabot raises its version. The command is then `labelsync`, without `gh`.
 
 ```yaml
       - name: Install labelsync
@@ -192,7 +198,7 @@ Replace `v1.2.3` with a [release](https://github.com/specsnl/gh-labelsync/releas
 | A release tag, such as `@v1.2.3`     | that release              |
 | Anything else: a commit SHA, `@main` | the latest stable release |
 
-The tag is also the version, so Dependabot raises both at once. Pinning the action to a commit SHA does not
+The tag is also the version, so there is one thing to raise. Pinning the action to a commit SHA does not
 pin `labelsync`; set `version` as well.
 
 The action needs no token. Running `labelsync` does: see [The token](#the-token).

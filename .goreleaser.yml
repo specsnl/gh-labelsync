@@ -1,5 +1,7 @@
 version: 2
 
+project_name: labelsync
+
 builds:
   - id: labelsync
     main: .
@@ -16,7 +18,13 @@ builds:
     goarch: [amd64, arm64]
 
 archives:
-  - formats: [tar.gz]
+  - id: gh-extension
+    ids: [labelsync]
+    formats: [binary]
+    name_template: "labelsync-{{ .Os }}-{{ .Arch }}"
+  - id: archive
+    ids: [labelsync]
+    formats: [tar.gz]
     name_template: "labelsync_{{ .Os }}_{{ .Arch }}"
 
 notarize:
@@ -39,13 +47,14 @@ checksum:
 release:
   github:
     owner: specsnl
-    name: labelsync
+    name: gh-labelsync
   draft: false
   prerelease: auto
 
 homebrew_casks:
   - &cask
     name: labelsync@rc
+    ids: [archive]
     binaries: [labelsync]
     repository:
       owner: specsnl

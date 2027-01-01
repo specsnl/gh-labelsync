@@ -13,26 +13,34 @@ That is steps 4 and 5 below, recorded against three public repositories.
 
 ## 1. Install
 
+As an extension of the [GitHub CLI](https://cli.github.com):
+
 ```sh
-brew install specsnl/tap/labelsync
+gh extension install specsnl/gh-labelsync
+gh labelsync version
 ```
 
-Or `go install github.com/specsnl/gh-labelsync@latest`, or a `tar.gz` from the
-[releases page](https://github.com/specsnl/gh-labelsync/releases) — Linux and macOS, amd64 and arm64.
+Or standalone, with Homebrew:
 
 ```sh
+brew install specsnl/tap/labelsync
 labelsync version
 ```
 
-In a GitHub Actions workflow, use [the action]({{< ref "./ci.md#with-the-action" >}}).
+Both are the same tool. As an extension the command is `gh labelsync`; these pages write `labelsync`. There is
+also a `tar.gz` on the [releases page](https://github.com/specsnl/gh-labelsync/releases) — Linux and macOS, amd64
+and arm64.
 
-The cask also installs the bash, zsh and fish completions; see
-[Homebrew's shell completion guide](https://docs.brew.sh/Shell-Completion) if your shell does not pick
-them up. Installed another way, `labelsync completion --help` explains how to load them.
+In a GitHub Actions workflow, see [Running in CI]({{< ref "./ci.md#a-github-actions-workflow" >}}).
+
+**Shell completions need the standalone `labelsync`.** `gh` completes the name of an extension, but
+[not its commands or flags](https://github.com/cli/cli/issues/5309). The cask installs the bash, zsh and fish
+completions; see [Homebrew's shell completion guide](https://docs.brew.sh/Shell-Completion) if your shell does not
+pick them up. With a downloaded binary, `labelsync completion --help` explains how to load them.
 
 ### Or track release candidates
 
-Pre-releases ship as their own cask, so a stable install never gets upgraded onto one by accident:
+Pre-releases ship as their own Homebrew cask, so a stable install never gets upgraded onto one by accident:
 
 ```sh
 brew install specsnl/tap/labelsync@rc

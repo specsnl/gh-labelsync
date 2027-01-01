@@ -127,25 +127,22 @@ needed one. What makes it affordable is the package layout: `internal/plan` and 
 never import `internal/github`, so the interesting logic is tested with plain structs and no HTTP
 at all — [Overview § Why `plan` and `palette` are isolated]({{< ref "./overview.md#why-plan-and-palette-are-isolated" >}}).
 
+## A `gh` extension after all
+
+labelsync was first released as a standalone command only, and a `gh` extension was rejected on four counts. They
+were weighed again, and it now ships as both, from one goreleaser config:
+
+| Why it was rejected                           | Now                                                                                                                    |
+|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| The resolver already reuses the login of `gh` | Still true, and the resolver stays. The gain is the install: one command, and a pinned binary in CI instead of a build |
+| It is infrastructure, not a `gh` convenience  | The standalone command and the image stay for that                                                                     |
+| Every Specs CLI is distributed the same way   | No longer true: `gh-release-changes` ships as an extension and through Homebrew                                        |
+| `gh label` exists, and is something else      | Still true, and accepted                                                                                               |
+
+The price is the name of the repository and the module, `gh-labelsync`. How it works is in
+[Distribution § The gh extension]({{< ref "./distribution.md#the-gh-extension" >}}).
+
 ## What was rejected
-
-### A `gh` CLI extension
-
-Shipping as `gh-labelsync`, invoked as `gh labelsync`, was seriously considered. It would delete
-the auth code, need no release pipeline, and come preinstalled on GitHub-hosted runners. It was
-rejected on four counts:
-
-1. **The auth benefit is already captured.** The resolver falls back to `gh`'s own token, so the
-   extension would save only the resolver itself — not enough to restructure distribution for.
-2. **This is infrastructure, not a `gh` convenience.** Extensions suit interactive, gh-adjacent
-   helpers. This tool reads a committed config file, runs on a schedule, and reconciles state —
-   closer in shape to Terraform than to `gh pr checkout`.
-3. **Consistency compounds.** One Taskfile pattern, one goreleaser config, one Homebrew tap across
-   the Specs Go tooling.
-4. **`gh label` already exists** as a built-in command group. `gh label` and `gh labelsync` being
-   unrelated things is a permanent confusion no documentation fixes.
-
-A thin `gh-labelsync` shim can be added later without touching this codebase.
 
 ### A plan file format
 

@@ -1,8 +1,8 @@
 # Label Sync — Design Plan
 
 > **Repo:** `specsnl/gh-labelsync` · **module:** `github.com/specsnl/gh-labelsync` · **binary:** `labelsync`
-> Distributed as a standalone binary (goreleaser + Homebrew tap), **not** as a `gh` CLI extension —
-> see [Distribution](#distribution).
+> Distributed as a `gh` extension, a standalone binary (goreleaser + Homebrew tap) and container images — see
+> [Distribution](#distribution).
 
 A Go CLI that synchronises GitHub issue/PR labels across a configured set of repositories,
 using a local YAML file as the source of truth.
@@ -1047,7 +1047,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: specsnl/labelsync-action@v1     # or `go install`
+      - uses: specsnl/gh-labelsync@v1.2.3     # or `gh extension install`
       - name: Check for drift
         if: github.event_name == 'pull_request'
         run: labelsync sync --dry-run --output=json
@@ -1175,18 +1175,24 @@ the backoff logic clean and testable. `resp.NextPage` for enumeration is a bonus
 
 ## Distribution
 
-Distributed as a **standalone binary**, matching specs-cli:
+Distributed as a `gh` extension and as a **standalone binary**:
 
-| Channel  | Command                                             |
-|----------|-----------------------------------------------------|
-| Homebrew | `brew install specsnl/tap/labelsync`                |
-| Go       | `go install github.com/specsnl/gh-labelsync@latest` |
-| Binaries | GitHub Releases via goreleaser                      |
+| Channel      | Command                                     |
+|--------------|---------------------------------------------|
+| gh extension | `gh extension install specsnl/gh-labelsync` |
+| Homebrew     | `brew install specsnl/tap/labelsync`        |
+| Container    | `docker run ghcr.io/specsnl/labelsync`      |
+| Binaries     | GitHub Releases via goreleaser              |
 
-Repo name, module name, and binary name all match. No `-cli` suffix — specs-cli needs one because
-`specs` alone is ambiguous as a repo name, whereas `labelsync` is not.
+The repository and the module are named `gh-labelsync`, because `gh` requires the prefix. The binary, the casks
+and the image are named `labelsync`.
 
-### Why not a `gh` CLI extension
+### Why it was not a `gh` extension at first
+
+**Superseded:** labelsync ships as an extension too, since
+[#168](https://github.com/specsnl/gh-labelsync/issues/168). The third reason below stopped being true when
+`gh-release-changes` shipped as an extension and through Homebrew from one goreleaser config. See
+[Library decisions](./content/docs/architecture/library-decisions.md#a-gh-extension-after-all).
 
 A `gh` extension (repo `gh-labelsync`, invoked as `gh labelsync`) was seriously considered. It
 would delete the auth code entirely, need no release pipeline, and `gh` is preinstalled on
@@ -1203,9 +1209,6 @@ GitHub-hosted runners. It was rejected for four reasons:
 4. **`gh label` already exists** as a built-in command group (`list`/`create`/`edit`/`delete`/
    `clone`). `gh label` and `gh labelsync` being unrelated things is a permanent source of
    confusion that documentation cannot fix.
-
-A thin `gh-labelsync` shim repo can be added later without touching this codebase, if the
-extension ergonomics are ever wanted.
 
 ---
 
