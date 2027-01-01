@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/specsnl/labelsync/internal/github/ratelimit"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/github/ratelimit"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // recordingClock is the limiter's clock under test: it records the waits and

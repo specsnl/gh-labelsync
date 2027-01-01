@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // The codes are a public contract: CI pipelines branch on the numbers, so a

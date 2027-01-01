@@ -3,12 +3,12 @@ package cmd
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // Version is the binary version, injected at build time:
 //
-//	-ldflags "-X github.com/specsnl/labelsync/internal/cmd.Version=1.2.3"
+//	-ldflags "-X github.com/specsnl/gh-labelsync/internal/cmd.Version=1.2.3"
 //
 // Both .goreleaser.yml and the Dockerfile name this variable by that exact
 // path, so it has to stay in this package under this name — rename it and every

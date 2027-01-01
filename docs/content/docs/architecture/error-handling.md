@@ -72,4 +72,4 @@ than silently escaping `KindOf` and rendering an empty `error_kind`.
 ---
 
 The sentinel table and the reasoning behind the `error_kind` contract are also in the design
-record: [design.md § Error handling](https://github.com/specsnl/labelsync/blob/main/docs/design.md#error-handling).
+record: [design.md § Error handling](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#error-handling).

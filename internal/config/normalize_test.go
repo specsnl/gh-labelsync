@@ -8,7 +8,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/specsnl/labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/config"
 )
 
 var update = flag.Bool("update", false, "rewrite the .golden files from the current output")

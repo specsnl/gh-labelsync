@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/config"
 )
 
 // The schema is a file, so it goes to stdout byte for byte whatever --output

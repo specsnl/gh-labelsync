@@ -171,4 +171,4 @@ the schema's value. A drift test holds it to the structs instead. See
 ---
 
 The forward-looking version of this page — including the libraries considered before any of this
-was written — is the [design plan](https://github.com/specsnl/labelsync/blob/main/docs/design.md#dependencies).
+was written — is the [design plan](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#dependencies).

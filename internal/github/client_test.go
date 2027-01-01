@@ -15,9 +15,9 @@ import (
 
 	gogithub "github.com/google/go-github/v76/github"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // testToken is what every client in this file authenticates with.

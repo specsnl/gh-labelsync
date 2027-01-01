@@ -33,7 +33,7 @@ import (
 
 	"github.com/charmbracelet/x/term"
 
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // Reporter hears about a run as it advances. Every method is safe for

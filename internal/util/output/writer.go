@@ -28,7 +28,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/colorprofile"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // Format names an --output value. The strings are the flag values themselves.

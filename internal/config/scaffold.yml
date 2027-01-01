@@ -2,7 +2,7 @@
 # labelsync configuration — the source of truth for your labels.
 #
 # Every section below is documented at
-# https://github.com/specsnl/labelsync/blob/main/docs/design.md#configuration
+# https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#configuration
 #
 # Two rules are worth knowing before the first run:
 #

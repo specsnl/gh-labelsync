@@ -9,12 +9,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/apply"
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/apply"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // The flags sync adds to the persistent set.
@@ -41,7 +41,7 @@ that would take and write nothing.
   labelsync sync                                # apply, every group
   labelsync sync --dry-run                      # print the plan, write nothing
   labelsync sync --group websites               # only these groups, repeatable
-  labelsync sync --repo specsnl/labelsync       # only these repositories
+  labelsync sync --repo specsnl/gh-labelsync    # only these repositories
   labelsync sync --mode prune                   # also ask what to remove
   labelsync sync --mode prune --yes             # remove every unconfigured label
 

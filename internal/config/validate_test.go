@@ -8,8 +8,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // TestValidate is the package's main suite: every rule in the design's
@@ -604,7 +604,7 @@ labels:
 version: 1
 groups:
   a:
-    repos: ["https://github.com/specsnl/labelsync"]
+    repos: ["https://github.com/specsnl/gh-labelsync"]
 labels:
   - name: bug
     color: d73a4a

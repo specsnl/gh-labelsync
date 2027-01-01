@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/util/output"
-	"github.com/specsnl/labelsync/internal/util/progress"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/util/progress"
 )
 
 // erased is what blanks the row: a carriage return and "erase to end of line".

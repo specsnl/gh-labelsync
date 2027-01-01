@@ -17,7 +17,7 @@ var Version = "dev"
 Both build paths overwrite it by its full path:
 
 ```text
--X github.com/specsnl/labelsync/internal/cmd.Version=1.2.3
+-X github.com/specsnl/gh-labelsync/internal/cmd.Version=1.2.3
 ```
 
 That path is a string in `.goreleaser.yml` and the `Dockerfile` which the compiler never checks.
@@ -93,4 +93,4 @@ renamed.
 ---
 
 How the binary reaches a machine in the first place is the design record's subject:
-[design.md § Distribution](https://github.com/specsnl/labelsync/blob/main/docs/design.md#distribution).
+[design.md § Distribution](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#distribution).

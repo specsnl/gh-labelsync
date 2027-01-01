@@ -18,11 +18,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // hangEnv makes the test binary run a command that ignores its context, for

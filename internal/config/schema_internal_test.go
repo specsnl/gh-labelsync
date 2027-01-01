@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 func loadSchema(t *testing.T) map[string]any {

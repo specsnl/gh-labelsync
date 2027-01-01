@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/util/progress/progresstest"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/util/progress/progresstest"
 )
 
 // TestSelectReportsProgress covers the enumeration line: it opens at zero before

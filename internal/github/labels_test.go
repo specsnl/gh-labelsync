@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/plan"
 )
 
 // recorded is one request the fake API saw, reduced to what the assertions here

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // groupsConfig exercises every source kind at once: an org whose filters have

@@ -111,7 +111,7 @@ single call site. See [Authentication]({{< ref "../architecture/authentication.m
 
 This is the workflow labelsync runs against **its own labels**, trimmed to the parts worth copying.
 The full file is
-[`.github/workflows/labels.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/labels.yml).
+[`.github/workflows/labels.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/labels.yml).
 
 ```yaml
 name: Labels
@@ -143,7 +143,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install labelsync
-        run: go install github.com/specsnl/labelsync@latest
+        run: go install github.com/specsnl/gh-labelsync@latest
 
       - name: Check for drift
         if: github.event_name == 'pull_request'
@@ -180,10 +180,10 @@ release's `checksums.txt`, and the binary reports its real version.
 
 ```yaml
       - name: Install labelsync
-        uses: specsnl/labelsync@v1.2.3
+        uses: specsnl/gh-labelsync@v1.2.3
 ```
 
-Replace `v1.2.3` with a [release](https://github.com/specsnl/labelsync/releases). The action was added after
+Replace `v1.2.3` with a [release](https://github.com/specsnl/gh-labelsync/releases). The action was added after
 `v0.2.0`, so that tag and older ones do not work in `uses:`.
 
 | Called with                          | Installs                  |

@@ -4,7 +4,7 @@ that would take and write nothing.
   labelsync sync                                # apply, every group
   labelsync sync --dry-run                      # print the plan, write nothing
   labelsync sync --group websites               # only these groups, repeatable
-  labelsync sync --repo specsnl/labelsync       # only these repositories
+  labelsync sync --repo specsnl/gh-labelsync    # only these repositories
   labelsync sync --mode prune                   # also ask what to remove
   labelsync sync --mode prune --yes             # remove every unconfigured label
 

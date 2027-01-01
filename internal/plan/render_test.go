@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 var update = flag.Bool("update", false, "rewrite the .golden files from the current output")

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // CacheSchema is the version of the on-disk entry shape, as `cache info`

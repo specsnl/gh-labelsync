@@ -271,7 +271,7 @@ repository you add to the group next month. The worked end-to-end recipe is in
 [Commands § Renaming labels]({{< ref "./commands.md#renames" >}}).
 
 That is why labelsync's own
-[`labels.yml`](https://github.com/specsnl/labelsync/blob/main/labels.yml) carries `bug` →
+[`labels.yml`](https://github.com/specsnl/gh-labelsync/blob/main/labels.yml) carries `bug` →
 `type: bug` and `enhancement` → `type: feature`: GitHub creates those two in every new repository,
 and both entries are already inert here — the targets exist — while being the thing that migrates the
 next repository instead of unlabelling its issues.

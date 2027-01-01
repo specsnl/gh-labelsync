@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // stubEnv builds a LookupEnv over a map, so a test states the environment it

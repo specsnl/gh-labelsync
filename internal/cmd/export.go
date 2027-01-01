@@ -11,9 +11,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // flagOut is --out, and it is not the design sketch's `-o`. The root already
@@ -38,8 +38,8 @@ func newExportCmd(app *App) *cobra.Command {
 		Short: "Dump a repository's labels as config YAML",
 		Long: `Write a repository's current labels as a labelsync config file.
 
-  labelsync export specsnl/labelsync                 # to stdout
-  labelsync export specsnl/labelsync --out labels.yml
+  labelsync export specsnl/gh-labelsync                 # to stdout
+  labelsync export specsnl/gh-labelsync --out labels.yml
 
 Run this before the first sync against repositories that already have labels.
 Descriptions are authoritative: a label whose description your config does not

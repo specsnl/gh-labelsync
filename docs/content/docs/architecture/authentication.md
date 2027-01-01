@@ -90,7 +90,7 @@ for. Step 2 of the chain is what CI uses instead: a personal access token in a s
 `GH_TOKEN`. `GH_TOKEN` and not `GITHUB_TOKEN`, because it is read first, so a workflow that has both
 cannot silently resolve to the useless one.
 
-This repository's own [`.github/workflows/labels.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/labels.yml)
+This repository's own [`.github/workflows/labels.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/labels.yml)
 does exactly that, with the PAT in `secrets.LABELSYNC_TOKEN`.
 
 **The cost is rotation, and it is a real one.** A fine-grained PAT expires — a year at most, and
@@ -119,4 +119,4 @@ the suite says the same thing on a laptop with a `gh` login as on a runner witho
 ---
 
 The design record for the resolution chain, and the CI options it leaves open, is
-[design.md § Authentication](https://github.com/specsnl/labelsync/blob/main/docs/design.md#authentication).
+[design.md § Authentication](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#authentication).

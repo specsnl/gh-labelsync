@@ -21,9 +21,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/util/output"
-	"github.com/specsnl/labelsync/internal/util/progress"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/util/progress"
 )
 
 // Default values for the persistent flags. Named because the tests assert on

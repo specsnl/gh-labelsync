@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // squatted is one repository holding the configured labels plus three the config

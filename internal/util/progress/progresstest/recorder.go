@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/specsnl/labelsync/internal/util/progress"
+	"github.com/specsnl/gh-labelsync/internal/util/progress"
 )
 
 // Recorder records every call as one line, in the order the calls arrived.

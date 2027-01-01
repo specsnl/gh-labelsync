@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/config"
 )
 
 // candidatePlan is two repositories with something to keep and something to

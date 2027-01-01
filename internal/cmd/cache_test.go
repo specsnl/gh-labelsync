@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // fixedNow is the clock every test here runs against. An age rendered against

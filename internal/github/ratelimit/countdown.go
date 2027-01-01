@@ -26,7 +26,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // Kind names which limit is being waited out. The strings are a wire contract —

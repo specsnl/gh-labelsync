@@ -169,4 +169,4 @@ at all is a policy question rather than a rate-limiting one — see
 ---
 
 The design record for the proactive and reactive halves, and for the countdown, is
-[design.md § Rate limiting](https://github.com/specsnl/labelsync/blob/main/docs/design.md#rate-limiting).
+[design.md § Rate limiting](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#rate-limiting).

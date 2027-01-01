@@ -71,8 +71,8 @@ What it does, in one list:
 brew install specsnl/tap/labelsync
 ```
 
-Or `go install github.com/specsnl/labelsync@latest`, or download a `tar.gz` for your platform from
-the [releases page](https://github.com/specsnl/labelsync/releases) — Linux and macOS, amd64 and
+Or `go install github.com/specsnl/gh-labelsync@latest`, or download a `tar.gz` for your platform from
+the [releases page](https://github.com/specsnl/gh-labelsync/releases) — Linux and macOS, amd64 and
 arm64.
 
 In a GitHub Actions workflow, this repository is the

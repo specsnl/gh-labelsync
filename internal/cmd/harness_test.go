@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/github"
 )
 
 // testToken is what every end-to-end command test authenticates with. It is

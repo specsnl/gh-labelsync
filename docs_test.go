@@ -13,7 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
 )
 
 const (

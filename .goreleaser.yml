@@ -9,7 +9,7 @@ builds:
       - -tags=netgo
     ldflags:
       - -s -w
-      - -X github.com/specsnl/labelsync/internal/cmd.Version={{ .Version }}
+      - -X github.com/specsnl/gh-labelsync/internal/cmd.Version={{ .Version }}
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin]
@@ -51,7 +51,7 @@ homebrew_casks:
       owner: specsnl
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: "https://github.com/specsnl/labelsync"
+    homepage: "https://github.com/specsnl/gh-labelsync"
     description: "A GitHub label synchronization tool"
     directory: Casks
     generate_completions_from_executable:

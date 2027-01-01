@@ -10,9 +10,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/util/exit"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // main is the only place in labelsync that calls os.Exit. It skips deferred

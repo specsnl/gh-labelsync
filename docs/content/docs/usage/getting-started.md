@@ -17,8 +17,8 @@ That is steps 4 and 5 below, recorded against three public repositories.
 brew install specsnl/tap/labelsync
 ```
 
-Or `go install github.com/specsnl/labelsync@latest`, or a `tar.gz` from the
-[releases page](https://github.com/specsnl/labelsync/releases) — Linux and macOS, amd64 and arm64.
+Or `go install github.com/specsnl/gh-labelsync@latest`, or a `tar.gz` from the
+[releases page](https://github.com/specsnl/gh-labelsync/releases) — Linux and macOS, amd64 and arm64.
 
 ```sh
 labelsync version

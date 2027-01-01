@@ -12,7 +12,7 @@ import (
 
 	gogithub "github.com/google/go-github/v76/github"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // epoch is where every fake clock here starts. A fixed instant rather than

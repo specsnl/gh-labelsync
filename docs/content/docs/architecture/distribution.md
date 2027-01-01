@@ -4,7 +4,7 @@ weight: 12
 ---
 
 A release is one git tag. Pushing `v1.2.3` runs
-[`.github/workflows/release.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/release.yml),
+[`.github/workflows/release.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/release.yml),
 which has two independent halves: `release` runs goreleaser once — building every binary, creating
 the GitHub release, and committing the cask *for that tag's channel* to
 [`specsnl/homebrew-tap`](https://github.com/specsnl/homebrew-tap) — while four `image*` jobs call the
@@ -45,12 +45,12 @@ And two container images — one package, two variants — each a manifest list 
 
 ## The four channels
 
-| Channel   | Command                                          | Version it reports    |
-|-----------|--------------------------------------------------|-----------------------|
-| Homebrew  | `brew install specsnl/tap/labelsync`             | the tag, e.g. `1.2.3` |
-| Binaries  | download from the releases page                  | the tag               |
-| Container | `docker run ghcr.io/specsnl/labelsync:1.2.3`     | the tag               |
-| Go        | `go install github.com/specsnl/labelsync@latest` | `dev`                 |
+| Channel   | Command                                             | Version it reports    |
+|-----------|-----------------------------------------------------|-----------------------|
+| Homebrew  | `brew install specsnl/tap/labelsync`                | the tag, e.g. `1.2.3` |
+| Binaries  | download from the releases page                     | the tag               |
+| Container | `docker run ghcr.io/specsnl/labelsync:1.2.3`        | the tag               |
+| Go        | `go install github.com/specsnl/gh-labelsync@latest` | `dev`                 |
 
 Homebrew has a fourth, opt-in entry point: `brew install specsnl/tap/labelsync@rc`, which tracks
 the most recent tag whether it is stable or not — see
@@ -160,8 +160,8 @@ install hook instead.
 
 ## The GitHub Action
 
-[`action.yml`](https://github.com/specsnl/labelsync/blob/main/action.yml) in the repository root makes the
-repository itself an action, `specsnl/labelsync@<tag>`, that installs a released binary on a runner. How to
+[`action.yml`](https://github.com/specsnl/gh-labelsync/blob/main/action.yml) in the repository root makes the
+repository itself an action, `specsnl/gh-labelsync@<tag>`, that installs a released binary on a runner. How to
 use it is in [Running in CI]({{< ref "../usage/ci.md#with-the-action" >}}). Pushing a tag publishes it; goreleaser
 has no part in it.
 
@@ -184,7 +184,7 @@ would otherwise block its own fix.
 ## The container images
 
 Both images come out of the same
-[`Dockerfile`](https://github.com/specsnl/labelsync/blob/main/Dockerfile) the local build uses, and
+[`Dockerfile`](https://github.com/specsnl/gh-labelsync/blob/main/Dockerfile) the local build uses, and
 both are published by the organisation's shared pipeline in
 [`specsnl/github-actions`](https://github.com/specsnl/github-actions) — `build-go-cli.yml` per
 platform, then `merge-go-cli.yml` to merge the digests into a manifest list. The whole of it is four
@@ -306,9 +306,9 @@ several registries render as phantom platforms.
 ### The pull-request guard
 
 A broken Dockerfile should fail on the pull request, not while a tag is being cut. The `image` job in
-[`ci.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/ci.yml) builds both
+[`ci.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/ci.yml) builds both
 stages on both architectures — four jobs — and runs
-[`test/image.bats`](https://github.com/specsnl/labelsync/blob/main/test/image.bats) against each
+[`test/image.bats`](https://github.com/specsnl/gh-labelsync/blob/main/test/image.bats) against each
 result.
 
 It calls the shared `build-image` action directly rather than `build-go-cli.yml`, because the image
@@ -338,7 +338,7 @@ The same script runs locally: `task image:smoke` builds both images and drives b
 container that reaches the host daemon over a socket proxy.
 
 The four `Image (...)` checks are required checks in
-[`.github/rulesets/Main.json`](https://github.com/specsnl/labelsync/blob/main/.github/rulesets/Main.json).
+[`.github/rulesets/Main.json`](https://github.com/specsnl/gh-labelsync/blob/main/.github/rulesets/Main.json).
 GitHub does not read that file: a change to it takes effect once it is imported under Settings →
 Rules → Rulesets.
 
@@ -446,7 +446,7 @@ image — so a Go upgrade always changes both.
 ### The actions lockfile
 
 The workflows name full versions of actions, and
-[`.github/workflows/actions.lock`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/actions.lock)
+[`.github/workflows/actions.lock`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/actions.lock)
 records the commit behind each one, including the actions those actions use. GitHub runs the recorded
 commit, so a tag that is moved later changes nothing here.
 
@@ -470,7 +470,7 @@ both operating systems on every pull request. The macOS binaries are
 This site is the other thing the repository publishes, and it ships on its own schedule: not on a
 tag, but on every push to `main` that touches `docs/**`, the config schema, `compose.yml` or the
 workflow itself.
-[`.github/workflows/docs.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/docs.yml)
+[`.github/workflows/docs.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/docs.yml)
 runs `hugo --minify` in `docs/` and hands `docs/public/` to `actions/deploy-pages`. There is no
 `gh-pages` branch: Pages is configured with **GitHub Actions** as its source, so the artifact the
 workflow uploads *is* the deployment.
@@ -518,4 +518,4 @@ covers subdomains, so no per-repository verification step is needed.
 
 The design record this grew out of — including why a `gh` CLI extension was considered and rejected
 — is
-[design.md § Distribution](https://github.com/specsnl/labelsync/blob/main/docs/design.md#distribution).
+[design.md § Distribution](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#distribution).

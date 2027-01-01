@@ -1,4 +1,4 @@
-module github.com/specsnl/labelsync
+module github.com/specsnl/gh-labelsync
 
 go 1.27.5
 

@@ -1,7 +1,7 @@
 # Labelsync
 
 - **Binary:** `labelsync`
-- **Module:** `github.com/specsnl/labelsync`
+- **Module:** `github.com/specsnl/gh-labelsync`
 
 A Go CLI that synchronises GitHub issue/PR labels across a configured set of repositories, using a
 local YAML file as the source of truth. Structure, conventions, and library choices deliberately
@@ -183,7 +183,7 @@ tests or the Markdown checks.
 ## Package layout
 
 ```text
-labelsync/
+gh-labelsync/
 ├── action.yml                    # the GitHub Action that installs a released labelsync
 ├── main.go                       # Ctrl-C and SIGTERM, the single error print, os.Exit
 ├── test/                         # image.bats — acceptance checks for the published images

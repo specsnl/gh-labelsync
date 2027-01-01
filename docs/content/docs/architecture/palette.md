@@ -185,4 +185,4 @@ ascending name order, grows the `used` set as it goes — which is what keeps th
 and turns an `Exhausted` allocation into the `Reason` that reaches the user. See
 [Planner § What it does]({{< ref "./plan.md#what-it-does" >}}), step 4, and the design record it
 grew out of,
-[design.md § Reconciliation algorithm](https://github.com/specsnl/labelsync/blob/main/docs/design.md#reconciliation-algorithm).
+[design.md § Reconciliation algorithm](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#reconciliation-algorithm).

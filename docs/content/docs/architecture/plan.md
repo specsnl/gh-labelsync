@@ -136,7 +136,7 @@ included — which is what stops a re-run from churning the squatters the last r
 
 The design originally sketched
 `Compute(desired []config.Label, current []github.Label, mode Mode, renames []Rename) Plan`.
-[design.md](https://github.com/specsnl/labelsync/blob/main/docs/design.md#reconciliation-algorithm)
+[design.md](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#reconciliation-algorithm)
 now carries the signature below instead; three things moved, each of them forced by something the
 design says elsewhere:
 
@@ -392,7 +392,7 @@ starts at the same offset whether or not the rows above it set a description.
 | `=`    | `ok`       | `KindNoOp`                                                        |
 | `?`    | *the kind* | A kind this build does not know — only reachable from a plan file |
 
-`recolour` is the [displaced squatter](https://github.com/specsnl/labelsync/blob/main/docs/design.md#steps):
+`recolour` is the [displaced squatter](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#steps):
 nobody configured it, and the `Reason` next to it is what makes the change make sense. That is the
 one thing separating it from an ordinary recolour of a configured label, which is why the verb is
 derived from the reason rather than from the fields alone.
@@ -422,7 +422,7 @@ specsnl/example-prs-only
 ```
 
 It is a **note, not a warning**. The
-[GH-17 spike](https://github.com/specsnl/labelsync/issues/17) confirmed that repository-scoped label
+[GH-17 spike](https://github.com/specsnl/gh-labelsync/issues/17) confirmed that repository-scoped label
 endpoints are ungated on `has_issues` — the full CRUD matrix behaves identically and `410` never
 appears — so these repositories sync normally and their labels are genuinely used by pull requests.
 Concretely:

@@ -4,7 +4,7 @@ weight: 11
 ---
 
 `internal/util/progress` draws the status line a long run shows while it works. It grew out of
-[issue #132](https://github.com/specsnl/labelsync/issues/132): against a real organisation, `sync`
+[issue #132](https://github.com/specsnl/gh-labelsync/issues/132): against a real organisation, `sync`
 spends most of its time in three phases that print nothing of their own, and each of them looked like
 a hang.
 
