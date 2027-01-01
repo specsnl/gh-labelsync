@@ -108,7 +108,7 @@ services:
     profiles: ["docs"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
     # Latest version: https://github.com/gohugoio/hugo/pkgs/container/hugo
-    image: ghcr.io/gohugoio/hugo:v0.173.2
+    image: ghcr.io/gohugoio/hugo:v0.174.0
     working_dir: /src/docs
     environment:
       GOCACHE: /cache/go-build
