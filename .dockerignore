@@ -6,12 +6,15 @@
 /labelsync
 docs
 taskfiles
+test
 .dockerignore
 .editorconfig
 .gitignore
 .golangci.yml
 .goreleaser.yml
+.hadolint.yml
 .markdownlint-cli2.yaml
+action.yml
 AGENTS.md
 CLAUDE.md
 compose.yml

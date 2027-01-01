@@ -12,9 +12,9 @@ Require labelsync
 Set Shell bash
 Set FontFamily "JetBrains Mono"
 Set FontSize 16
-# Wide enough for the longest line of `labelsync --help`, 118 columns, which
+# Wide enough for the longest line of `labelsync --help`, 122 columns, which
 # otherwise wraps mid-word in the frame.
-Set Width 1240
+Set Width 1300
 Set Height 900
 Set Padding 20
 Set TypingSpeed 45ms

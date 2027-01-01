@@ -3,7 +3,8 @@ volumes:
 
 services:
   volume-init:
-    image: busybox:1.37.0-musl
+    # Latest version: https://hub.docker.com/_/busybox/tags
+    image: busybox:1.38.0-musl
     user: root
     volumes:
       - cache:/cache
@@ -11,9 +12,11 @@ services:
       - sh
       - -c
       - |
+        mkdir -p /cache/go
         mkdir -p /cache/go-build
         mkdir -p /cache/go-mod
         mkdir -p /cache/golangci-lint
+        mkdir -p /cache/hugo
         mkdir -p /cache/npm
         chown -R ${FIXUID:-1000}:${FIXGID:-1000} /cache
 
@@ -24,12 +27,11 @@ services:
       context: .
       dockerfile: Dockerfile
       target: builder-download
+    working_dir: /src
     environment:
       GOCACHE: /cache/go-build
       GOMODCACHE: /cache/go-mod
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
+      GOPATH: /cache/go
     volumes:
       - .:/src
       - cache:/cache
@@ -44,9 +46,6 @@ services:
     environment:
       GOCACHE: /cache/go-build
       GOMODCACHE: /cache/go-mod
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - cache:/cache
 
@@ -54,7 +53,7 @@ services:
     profiles: ["build"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
     # Latest version: https://hub.docker.com/r/goreleaser/goreleaser/tags
-    image: goreleaser/goreleaser:v2.19.0
+    image: goreleaser/goreleaser:v2.20.7
     working_dir: /src
     environment:
       GOCACHE: /cache/go-build
@@ -65,9 +64,42 @@ services:
       # which resolves its toolchain from go-version-file — so bumping go.mod
       # does not also mean hunting for a goreleaser image that happens to agree.
       GOTOOLCHAIN: auto
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
+      HOME: /tmp
+    volumes:
+      - .:/src
+      - cache:/cache
+
+  golangci-lint:
+    profiles: ["lint"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/r/golangci/golangci-lint/tags
+    image: golangci/golangci-lint:v2.16.0-alpine
+    working_dir: /src
+    environment:
+      GOCACHE: /cache/go-build
+      GOMODCACHE: /cache/go-mod
+      GOLANGCI_LINT_CACHE: /cache/golangci-lint
+    volumes:
+      - .:/src
+      - cache:/cache
+
+  hadolint:
+    profiles: ["lint"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/r/hadolint/hadolint/tags
+    image: hadolint/hadolint:v2.20.0
+    working_dir: /src
+    volumes:
+      - .:/src
+
+  node:
+    profiles: ["markdown"]
+    user: ${FIXUID:-1000}:${FIXGID:-1000}
+    # Latest version: https://hub.docker.com/_/node/tags
+    image: node:26.15.1-trixie
+    working_dir: /src
+    environment:
+      NPM_CONFIG_CACHE: /cache/npm
     volumes:
       - .:/src
       - cache:/cache
@@ -75,16 +107,13 @@ services:
   hugo:
     profiles: ["docs"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
-    # Latest version: https://hub.docker.com/r/hugomods/hugo/tags
-    # Keep in step with hugo-version in .github/workflows/docs.yml.
-    image: hugomods/hugo:debian-go-git-non-root-0.165.0
+    # Latest version: https://github.com/gohugoio/hugo/pkgs/container/hugo
+    image: ghcr.io/gohugoio/hugo:v0.173.2
     working_dir: /src/docs
     environment:
       GOCACHE: /cache/go-build
       GOMODCACHE: /cache/go-mod
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
+      HUGO_CACHEDIR: /cache/hugo
     volumes:
       - .:/src
       - cache:/cache
@@ -96,7 +125,7 @@ services:
     # nginx drops to its own unprivileged worker after binding port 80 and
     # writing its pid, so this one service stays on the image's default user.
     # Latest version: https://hub.docker.com/_/nginx/tags
-    image: nginx:1.31.8-alpine
+    image: nginx:1.31.11-alpine
     volumes:
       - ./docs/public:/usr/share/nginx/html:ro
       - ./docs/nginx.conf:/etc/nginx/conf.d/default.conf:ro
@@ -107,7 +136,7 @@ services:
     profiles: ["demo"]
     user: ${FIXUID:-1000}:${FIXGID:-1000}
     # Latest version: https://github.com/charmbracelet/vhs/pkgs/container/vhs
-    image: ghcr.io/charmbracelet/vhs:v0.11.0
+    image: ghcr.io/charmbracelet/vhs:v0.12.1
     working_dir: /src/docs/demo
     environment:
       # The image expects root; ttyd needs a writable HOME under the host user.
@@ -140,7 +169,7 @@ services:
   docker-socket-proxy:
     profiles: ["image"]
     # Latest version: https://hub.docker.com/r/tecnativa/docker-socket-proxy/tags
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4
     environment:
       ALLOW_START: 1
       ALLOW_STOP: 1
@@ -153,44 +182,3 @@ services:
       VOLUMES: 1
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-
-  node:
-    profiles: ["markdown"]
-    user: ${FIXUID:-1000}:${FIXGID:-1000}
-    # Latest version: https://hub.docker.com/_/node/tags
-    image: node:24.15.0-bookworm
-    working_dir: /src
-    environment:
-      NPM_CONFIG_CACHE: /cache/npm
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
-    volumes:
-      - .:/src
-      - cache:/cache
-
-  hadolint:
-    profiles: ["lint"]
-    user: ${FIXUID:-1000}:${FIXGID:-1000}
-    # Latest version: https://hub.docker.com/r/hadolint/hadolint/tags
-    image: hadolint/hadolint:v2.14.0
-    working_dir: /src
-    volumes:
-      - .:/src
-
-  golangci-lint:
-    profiles: ["lint"]
-    user: ${FIXUID:-1000}:${FIXGID:-1000}
-    # Latest version: https://hub.docker.com/r/golangci/golangci-lint/tags
-    image: golangci/golangci-lint:v2.12.2-alpine
-    working_dir: /src
-    environment:
-      GOCACHE: /cache/go-build
-      GOMODCACHE: /cache/go-mod
-      GOLANGCI_LINT_CACHE: /cache/golangci-lint
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
-    volumes:
-      - .:/src
-      - cache:/cache

@@ -2,22 +2,19 @@
 # check=error=true
 
 # Latest version: https://hub.docker.com/_/golang/tags
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie AS base
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie AS base
 
 WORKDIR /src
 
 RUN apt-get update \
     && apt-get install --assume-yes --no-install-recommends \
         ca-certificates \
-        tree \
         git \
-        openssh-client \
     && rm -rf /var/lib/apt/lists/*
 
 FROM base AS builder-download
 
-COPY go.mod .
-COPY go.sum .
+COPY go.mod go.sum ./
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
@@ -35,8 +32,7 @@ ARG LABELSYNC_VERSION=dev
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    go generate \
-    && CGO_ENABLED=0 GOOS=${GOOS:-$TARGETOS} GOARCH=${GOARCH:-$TARGETARCH} go build \
+    CGO_ENABLED=0 GOOS=${GOOS:-$TARGETOS} GOARCH=${GOARCH:-$TARGETARCH} go build \
         -trimpath \
         -tags netgo \
         -ldflags "-s -w -X ${GO_MODULE}/internal/cmd.Version=${LABELSYNC_VERSION}" -o ./labelsync
@@ -47,7 +43,7 @@ FROM bats/bats:1.14.0 AS bats
 ARG TARGETARCH
 
 # Latest version: https://download.docker.com/linux/static/stable/
-ARG DOCKER_VERSION=29.8.0
+ARG DOCKER_VERSION=29.10.2
 # Latest version: https://github.com/bats-core/bats-support/releases/latest
 ARG BATS_SUPPORT_VERSION=0.3.0
 # Latest version: https://github.com/bats-core/bats-assert/releases/latest
@@ -83,7 +79,7 @@ ENV BATS_LIB_PATH=/usr/lib/bats
 FROM debian:13.8-slim AS debian
 
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
-COPY --from=build /src/labelsync /usr/local/bin
+COPY --from=build /src/labelsync /usr/local/bin/
 
 USER 65534:65534
 

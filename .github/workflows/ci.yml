@@ -9,80 +9,121 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   unit-tests:
     name: Unit tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
+
+      - name: Check that go.mod and the golang image name the same Go version
+        run: |
+          gomod=$(grep -oP '^go \K\S+' go.mod)
+          image=$(grep -oP 'golang:\K[\d.]+' Dockerfile)
+          if [ "$gomod" != "$image" ]; then
+            echo "::error::go.mod has Go $gomod, the golang image in Dockerfile has $image"
+            exit 1
+          fi
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-
-      - name: Cache Go modules
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cache/go/pkg/mod
-            ~/.cache/go/build
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
 
       - name: Check go.mod is tidy
         run: go mod tidy -diff
 
+      - name: Read the golangci-lint version from compose.yml
+        id: golangci-lint
+        run: |
+          image=$(yq --exit-status '.services.golangci-lint.image' compose.yml)
+          version=${image##*:}
+          echo "version=${version%%-*}" >> "$GITHUB_OUTPUT"
+
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
-          version: v2.12
+          version: ${{ steps.golangci-lint.outputs.version }}
 
       - name: Test
         run: go test -race -count=1 ./...
 
       - name: Build (smoke)
-        run: go build -o /dev/null .
+        run: |
+          GOOS=linux go build -o /dev/null .
+          GOOS=darwin go build -o /dev/null .
+
+      - name: Read the goreleaser version from compose.yml
+        id: goreleaser
+        run: |
+          image=$(yq --exit-status '.services.goreleaser.image' compose.yml)
+          echo "version=${image##*:}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the goreleaser config
+        uses: goreleaser/goreleaser-action@v7.3.0
+        with:
+          distribution: goreleaser
+          version: ${{ steps.goreleaser.outputs.version }}
+          args: check
+
+  actions-lockfile:
+    name: Actions lockfile
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
 
   integration-tests:
     # Required by .github/rulesets/Main.json. Nothing carries the `integration`
     # build tag yet, so this is a green no-op — the check has to exist for the
     # ruleset to be satisfiable at all.
     name: Integration tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
-
-      - name: Cache Go modules
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cache/go/pkg/mod
-            ~/.cache/go/build
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
 
       - name: Test
         run: go test -race -count=1 -tags=integration ./...
 
-  dockerfile-lint:
-    name: Dockerfile lint
-    runs-on: ubuntu-24.04
+  macos-tests:
+    name: Unit tests (macOS)
+    runs-on: macos-26
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test -race -count=1 ./...
+
+  dockerfile-lint:
+    name: Dockerfile lint
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Task
-        uses: go-task/setup-task@v2
+        uses: go-task/setup-task@v2.2.0
         with:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -98,20 +139,20 @@ jobs:
       matrix:
         target: [binary, debian]
         runner:
-          - os: ubuntu-24.04
+          - os: ubuntu-26.04
             platform: linux/amd64
-          - os: ubuntu-24.04-arm
+          - os: ubuntu-26.04-arm
             platform: linux/arm64
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Build the runtime image
         id: build
-        uses: specsnl/github-actions/build-image@3.0.2
+        uses: specsnl/github-actions/build-image@3.2.1
         with:
           platform: ${{ matrix.runner.platform }}
           image-name: ghcr.io/specsnl/labelsync
@@ -121,10 +162,25 @@ jobs:
           raw-tag: ci-${{ matrix.target }}
           build-args: LABELSYNC_VERSION=ci-${{ github.sha }}
 
+      - name: Read the bats versions from the Dockerfile
+        id: bats-versions
+        run: |
+          bats=$(grep -oP '^FROM bats/bats:\K\S+' Dockerfile)
+          support=$(grep -oP '^ARG BATS_SUPPORT_VERSION=\K\S+' Dockerfile)
+          assert=$(grep -oP '^ARG BATS_ASSERT_VERSION=\K\S+' Dockerfile)
+          {
+            echo "bats=$bats"
+            echo "support=$support"
+            echo "assert=$assert"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Set up bats
         id: bats
         uses: bats-core/bats-action@4.1.0
         with:
+          bats-version: ${{ steps.bats-versions.outputs.bats }}
+          support-version: ${{ steps.bats-versions.outputs.support }}
+          assert-version: ${{ steps.bats-versions.outputs.assert }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Smoke test
@@ -135,3 +191,53 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: bats test/image.bats
 
+  action:
+    name: Action (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - macos-26
+          - macos-26-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Find the latest stable release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install the latest release
+        uses: ./
+
+      - name: Check that labelsync is on the PATH
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: labelsync --version | grep -Fx "${TAG#v}"
+
+      - name: Install a given version
+        uses: ./
+        with:
+          version: v0.1.0
+
+      - name: Check the installed version
+        run: labelsync --version | grep -Fx 0.1.0
+
+      - name: Install a version that does not exist
+        id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          version: v0.0.0
+
+      - name: Check that the missing version failed
+        env:
+          OUTCOME: ${{ steps.missing.outcome }}
+        run: test "$OUTCOME" = failure

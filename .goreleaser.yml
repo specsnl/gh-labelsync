@@ -17,7 +17,21 @@ builds:
 
 archives:
   - formats: [tar.gz]
-    name_template: "labelsync_{{ .Os }}_{{ .Arch }}{{ if .Arm }}_v{{ .Arm }}{{ end }}"
+    name_template: "labelsync_{{ .Os }}_{{ .Arch }}"
+
+notarize:
+  macos:
+    - enabled: "{{ not .IsSnapshot }}"
+      ids: [labelsync]
+      sign:
+        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
+        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
+        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
+        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        wait: true
+        timeout: 20m
 
 checksum:
   name_template: "checksums.txt"
@@ -38,14 +52,10 @@ homebrew_casks:
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     homepage: "https://github.com/specsnl/labelsync"
-    description: "A Github label synchronization tool"
+    description: "A GitHub label synchronization tool"
     directory: Casks
-    hooks:
-      post:
-        install_steps: |
-          on_macos do
-            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/labelsync"]
-          end
+    generate_completions_from_executable:
+      args: [completion]
   - <<: *cask
     name: labelsync
     skip_upload: auto

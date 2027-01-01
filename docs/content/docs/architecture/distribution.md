@@ -41,7 +41,7 @@ And two container images — one package, two variants — each a manifest list 
 | Reference                                | Base               | Why it exists                                                     |
 |------------------------------------------|--------------------|-------------------------------------------------------------------|
 | `ghcr.io/specsnl/labelsync:1.2.3`        | `scratch`          | The default. Binary, CA bundle, `/etc/passwd`, nothing else       |
-| `ghcr.io/specsnl/labelsync:1.2.3-debian` | `debian:13.6-slim` | Has a shell, so it can be a base image or a multi-command CI step |
+| `ghcr.io/specsnl/labelsync:1.2.3-debian` | `debian:13.8-slim` | Has a shell, so it can be a base image or a multi-command CI step |
 
 ## The four channels
 
@@ -71,21 +71,9 @@ It is a **cask**, not a formula: the tap ships the prebuilt binary rather than b
 on the user's machine. That is what makes the install a download instead of a Go toolchain
 requirement, and it is the same shape as `specs-cli`'s entry in the tap.
 
-Casks of unsigned binaries downloaded over HTTP carry macOS's quarantine attribute, which turns the
-first run into a Gatekeeper refusal. The cask therefore ships a post-install hook, written in
-goreleaser's declarative `install_steps` DSL and rendered into the cask as a `postflight_steps` block:
-
-```ruby
-on_macos do
-  run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/labelsync"]
-end
-```
-
-goreleaser rewrites `{{ .StagedPath }}` into Homebrew's own `{{staged_path}}` placeholder, which the
-cask resolves at install time.
-
-Without it, `brew install` succeeds and the very next command fails — the worst possible split,
-because the failure surfaces nowhere near its cause.
+The cask also installs the bash, zsh and fish completions. `generate_completions_from_executable`
+makes Homebrew run `labelsync completion <shell>` during the install, so macOS has to accept the binary
+before the install is done; see [Signing and notarizing](#signing-and-notarizing).
 
 ### Stable and rc are two casks
 
@@ -111,17 +99,16 @@ candidate onto the stable that supersedes it rather than seeing nothing newer fo
 between series. Any pre-release token lands there, not just `rc.N` — a `-beta.1` tag publishes to
 `@rc` too, which under two static entries is the design rather than an accident of a template.
 
-The shared body — `repository`, `homepage`, `description`, `directory`, `hooks` — is a YAML anchor on
-the rc entry that the stable entry merges, so the two cannot drift; the entry order is what the
+The shared body — `repository`, `homepage`, `description`, `directory`, the completions — is a YAML
+anchor on the rc entry that the stable entry merges, so the two cannot drift; the entry order is what the
 anchor needs, since goreleaser rejects an unknown top-level key to hang one on. Stable overrides only
 `name` and adds `skip_upload`.
 
 `binaries: [labelsync]` on both entries is load-bearing. goreleaser defaults `binaries` to the cask
 *name*, so the rc entry would otherwise emit `binary "labelsync@rc"` while the archive contains
-`labelsync` — a cask that installs nothing, and one that contradicts its own quarantine hook, which
-is hardcoded to `{{ .StagedPath }}/labelsync`. Nothing goes red until someone tries to install an rc,
+`labelsync` — a cask that installs nothing. Nothing goes red until someone tries to install an rc,
 which is why `release_test.go` reads both entries back and asserts the tap coordinates, the
-`binaries` list, the quarantine hook, and the `skip_upload` split — the last being the whole channel
+`binaries` list, the completions, and the `skip_upload` split — the last being the whole channel
 policy, and invisible until a real tag.
 
 **The two casks cannot coexist.** Both link a command named `labelsync`, so installing
@@ -138,6 +125,62 @@ access to the tap. It is read from the environment by the cask's `repository.tok
 means an absent secret is not caught by `goreleaser check` or by a snapshot build — only by a real
 release, at the last step, after the GitHub release has already been created.
 
+## Signing and notarizing
+
+Homebrew quarantines what a cask downloads, and Gatekeeper then only runs a binary that is signed with a
+Developer ID and notarized by Apple. The `notarize` block in `.goreleaser.yml` does both, from the Linux
+runner, before the archives, the checksums and the casks are made. All of them therefore hold the signed
+binaries.
+
+It needs five organisation secrets, which have to be shared with this repository:
+
+| Secret                   | What it is                                                   |
+|--------------------------|--------------------------------------------------------------|
+| `MACOS_SIGN_P12`         | The Developer ID Application certificate, a `.p12` in base64 |
+| `MACOS_SIGN_PASSWORD`    | The password of that certificate                             |
+| `MACOS_NOTARY_KEY`       | The App Store Connect API key, a `.p8` in base64             |
+| `MACOS_NOTARY_KEY_ID`    | The ID of that key                                           |
+| `MACOS_NOTARY_ISSUER_ID` | The issuer ID of that key                                    |
+
+- **A release fails without them,** before the GitHub release and the casks are published, so an unsigned
+  binary never ships. The container images come from separate jobs and do not wait for this.
+- **Notarizing waits for Apple,** for at most 20 minutes. It usually takes about a minute; when Apple is
+  slower, rerun the job.
+- **A snapshot is not signed.** `task release:dry-run` needs none of the secrets, so only a real tag tests
+  the signing. `release_test.go` checks that the config and the workflow name the same five.
+
+Check an installed binary on a Mac; it reports `source=Notarized Developer ID`:
+
+```sh
+spctl -a -vv -t open --context context:primary-signature "$(which labelsync)"
+```
+
+Releases up to and including `v0.2.0` are not signed. Their casks cleared the quarantine attribute in an
+install hook instead.
+
+## The GitHub Action
+
+[`action.yml`](https://github.com/specsnl/labelsync/blob/main/action.yml) in the repository root makes the
+repository itself an action, `specsnl/labelsync@<tag>`, that installs a released binary on a runner. How to
+use it is in [Running in CI]({{< ref "../usage/ci.md#with-the-action" >}}). Pushing a tag publishes it; goreleaser
+has no part in it.
+
+- **The tag is the version.** Without a `version` input the action installs the release of the tag it was
+  called with, so there is one version to pin and Dependabot raises it. Called by commit SHA, branch or path
+  there is no such tag, and it installs the latest stable release.
+- **It depends on the names of the archives.** `labelsync_<os>_<arch>.tar.gz` and `checksums.txt` come from
+  `.goreleaser.yml`, and `release_test.go` fails when the two files differ.
+- **It uses the download URLs, not the API,** so it needs no token and has no rate limit.
+- **The tag exists before its archives do.** Until the `release` job is done, the action fails on a freshly
+  pushed tag.
+- **It checks that each download exists and is not empty,** because the curl on macOS exits `0` on a 404
+  when `--retry` is set. The checksum is checked with `sha256sum` or `shasum`: macOS has the latter, a slim
+  Linux container only the former.
+
+The `Action (...)` jobs in `ci.yml` run it on every platform a release ships. They install published
+releases rather than the code of the pull request, so the ruleset does not require them: a broken release
+would otherwise block its own fix.
+
 ## The container images
 
 Both images come out of the same
@@ -152,9 +195,9 @@ jobs of configuration:
     strategy:
       matrix:
         runner:
-          - { os: ubuntu-24.04, platform: linux/amd64 }
-          - { os: ubuntu-24.04-arm, platform: linux/arm64 }
-    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@2.4.3
+          - { os: ubuntu-26.04, platform: linux/amd64 }
+          - { os: ubuntu-26.04-arm, platform: linux/arm64 }
+    uses: specsnl/github-actions/.github/workflows/build-go-cli.yml@3.2.1
     with:
       image-name: ghcr.io/specsnl/labelsync
       target: binary
@@ -177,7 +220,7 @@ smoke test:
 
 - **The CA bundle, copied into `/etc/ssl/certs/` — with the trailing slash.** Without it the file
   lands as a *file* named `/etc/ssl/certs`, and Go, which looks in six fixed paths and not that one,
-  fails every request with `failed to load system roots`. `debian:13.6-slim` ships no bundle at all,
+  fails every request with `failed to load system roots`. `debian:13.8-slim` ships no bundle at all,
   so its stage needs the same copy. The bundle is copied from the builder rather than `apt-get`
   installed because certificates are architecture-neutral, and installing one would put a
   foreign-architecture `apt-get` in the arm64 build.
@@ -237,8 +280,8 @@ shared pipeline passes them on as both labels and manifest annotations.
 
 ### One runner per platform
 
-Each platform is built on a runner of its own architecture — `linux/amd64` on `ubuntu-24.04`,
-`linux/arm64` on `ubuntu-24.04-arm` — and the two digests are merged into a manifest list afterwards.
+Each platform is built on a runner of its own architecture — `linux/amd64` on `ubuntu-26.04`,
+`linux/arm64` on `ubuntu-26.04-arm` — and the two digests are merged into a manifest list afterwards.
 Nothing is emulated, and nothing has to be: `setup-qemu-action` appears nowhere in the pipeline.
 
 The Dockerfile could have supplied both legs from one runner, and still can:
@@ -294,8 +337,10 @@ What the script asserts is the set of things a release would otherwise be the fi
 The same script runs locally: `task image:smoke` builds both images and drives bats through a
 container that reaches the host daemon over a socket proxy.
 
-The four `Image (...)` checks are not in the branch ruleset's required checks, so they report but do
-not gate.
+The four `Image (...)` checks are required checks in
+[`.github/rulesets/Main.json`](https://github.com/specsnl/labelsync/blob/main/.github/rulesets/Main.json).
+GitHub does not read that file: a change to it takes effect once it is imported under Settings →
+Rules → Rulesets.
 
 ### Two build paths for one binary
 
@@ -339,8 +384,8 @@ pre-release tag. What a local run proves about the tap is that each file names t
 the right `binary`; **which of the two a tag actually commits, nothing local shows** — only a real
 tag's workflow log, where a stable tag lands two commits in the tap and a pre-release lands one.
 
-Three things the local run cannot tell you, all because they only exist at publish time: which casks
-are uploaded, whether `HOMEBREW_TAP_GITHUB_TOKEN` is present, and whether the tap accepts the commit.
+Four things the local run cannot tell you, all because they only exist at publish time: whether the
+binaries can be signed and notarized, which casks are uploaded, whether `HOMEBREW_TAP_GITHUB_TOKEN` is present, and whether the tap accepts the commit.
 
 The images are not part of that: they do not go through goreleaser, and the `goreleaser` service has
 no docker socket to build them with. Two tasks cover them instead — `task image:build` loads both
@@ -372,7 +417,21 @@ outside the mount — so goreleaser reports `not a git repository`, accepts it b
 allowed to, and versions the build `0.0.0-SNAPSHOT-none`. The build itself is unaffected. A snapshot
 whose version is `0.0.0` is a statement about where it ran, not about the release config.
 
-## The toolchain is pinned by `go.mod`, once
+## Every version has one home
+
+A version written down twice drifts, so each tool is pinned in one file and everything else reads it
+from there:
+
+| Tool                               | Pinned in                | Read by                                   |
+|------------------------------------|--------------------------|-------------------------------------------|
+| golangci-lint                      | `compose.yml`, image tag | `ci.yml`                                  |
+| goreleaser                         | `compose.yml`, image tag | `ci.yml`, `release.yml`                   |
+| Hugo                               | `compose.yml`, image tag | `docs.yml`                                |
+| bats, bats-support and bats-assert | `Dockerfile`             | `ci.yml`                                  |
+| Go                                 | `go.mod`                 | every workflow, through `go-version-file` |
+| The commit of every action         | `actions.lock`           | GitHub, when it starts a workflow         |
+
+### Go
 
 The goreleaser image ships its own Go and sets `GOTOOLCHAIN=local`, which makes the image's Go
 version a second, invisible pin that has to agree with the `go` directive in `go.mod` — and when it
@@ -380,10 +439,37 @@ does not, the release fails at `loading go mod information`, before it builds an
 sets `GOTOOLCHAIN=auto` so `go.mod` stays the only pin, matching the workflow, which resolves its
 toolchain from `go-version-file: go.mod`.
 
+The `golang` image in the `Dockerfile` is the exception, because a `FROM` cannot read `go.mod`. CI
+compares the two and fails when they differ — also on a Dependabot pull request, which raises only the
+image — so a Go upgrade always changes both.
+
+### The actions lockfile
+
+The workflows name full versions of actions, and
+[`.github/workflows/actions.lock`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/actions.lock)
+records the commit behind each one, including the actions those actions use. GitHub runs the recorded
+commit, so a tag that is moved later changes nothing here.
+
+`task actions:lock` writes the file, and has to run after every change to a `uses:`: a workflow that
+does not match the lockfile does not start, and the `Actions lockfile` job fails. The task runs on the
+host rather than in a container, because it needs a `gh` login and the
+[`gh-actions-lock`](https://github.com/github/gh-actions-lock) extension. Dependabot updates the
+workflows and the lockfile together, in one pull request for all actions.
+
+A lockfile does not cover reusable workflows, so `build-go-cli.yml` and `merge-go-cli.yml` stay pinned
+by tag alone.
+
+## macOS
+
+Half of the archives are for macOS, so CI runs the unit tests there as well, and compiles the binary for
+both operating systems on every pull request. The macOS binaries are
+[signed and notarized](#signing-and-notarizing).
+
 ## The documentation site
 
 This site is the other thing the repository publishes, and it ships on its own schedule: not on a
-tag, but on every push to `main` that touches `docs/**` or the workflow itself.
+tag, but on every push to `main` that touches `docs/**`, the config schema, `compose.yml` or the
+workflow itself.
 [`.github/workflows/docs.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/docs.yml)
 runs `hugo --minify` in `docs/` and hands `docs/public/` to `actions/deploy-pages`. There is no
 `gh-pages` branch: Pages is configured with **GitHub Actions** as its source, so the artifact the
@@ -397,10 +483,9 @@ Three details are load-bearing:
 - **`concurrency: { group: pages, cancel-in-progress: false }`.** Pages allows one deployment at a
   time. Cancelling in progress would abort a deploy midway and leave the live site on whatever the
   half-uploaded artifact contained, so runs queue instead.
-- **The Hugo version is pinned to the `hugomods/hugo` tag in `compose.yml`.** Hextra is consumed as
+- **The Hugo version is the `ghcr.io/gohugoio/hugo` tag in `compose.yml`.** Hextra is consumed as
   a Hugo module and tracks Hugo's template API; a floating `latest` in CI means the site that
-  builds locally is not the site that builds on `main`. One version, two places, kept in step by
-  hand.
+  builds locally is not the site that builds on `main`. The workflow reads the version from that tag.
 
 The theme itself is cached across runs by `docs/go.sum`, which is why the module download does not
 show up in the build time of a typical docs change.

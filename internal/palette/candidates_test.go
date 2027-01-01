@@ -157,7 +157,7 @@ func TestCandidates_CoversEveryHue(t *testing.T) {
 
 		// Round to the nearest grid step; the round trip through hex nudges hue by
 		// a fraction of a degree.
-		step := int((h + hueStep/2) / hueStep) % hueCount
+		step := int((h+hueStep/2)/hueStep) % hueCount
 		seen[step] = true
 	}
 

@@ -24,11 +24,6 @@ const (
 	flagVersion     = "version"
 )
 
-// Execute builds the command tree and runs it with a background context.
-func Execute(app *App) error {
-	return ExecuteContext(context.Background(), app)
-}
-
 // ExecuteContext builds the command tree and runs it with the given context.
 // The context reaches the handlers as cmd.Context(), which is how a cancelled
 // run stops mid-flight instead of finishing its writes.
@@ -164,6 +159,9 @@ func (a *App) resolveFlags(cmd *cobra.Command) error {
 	// Stderr, and the command's stderr specifically: --debug output a test cannot
 	// capture is the one thing the accessors exist to prevent.
 	a.LogLevel = output.SetupLogger(cmd.ErrOrStderr(), a.Format, a.Debug)
+
+	a.progress()
+	a.wired.Store(true)
 
 	if format != string(output.FormatPretty) && format != string(output.FormatJSON) {
 		return fmt.Errorf("invalid --%s %q: want %q or %q", flagOutput, format, output.FormatPretty, output.FormatJSON)

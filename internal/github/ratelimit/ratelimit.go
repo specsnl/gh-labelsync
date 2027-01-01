@@ -387,15 +387,13 @@ func (l *Limiter) Recover(ctx context.Context, err error) (bool, error) {
 func (l *Limiter) penalty(err error) (time.Duration, Kind, bool) {
 	now := l.clock.Now()
 
-	var primary *gogithub.RateLimitError
-	if errors.As(err, &primary) {
+	if primary, ok := errors.AsType[*gogithub.RateLimitError](err); ok {
 		l.resetBackoff()
 
 		return primary.Rate.Reset.Sub(now), KindPrimary, true
 	}
 
-	var secondary *gogithub.AbuseRateLimitError
-	if errors.As(err, &secondary) {
+	if secondary, ok := errors.AsType[*gogithub.AbuseRateLimitError](err); ok {
 		if secondary.RetryAfter != nil && *secondary.RetryAfter > 0 {
 			l.resetBackoff()
 

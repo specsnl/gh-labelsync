@@ -1,0 +1,54 @@
+Make every selected repository match the config, or with --dry-run, print what
+that would take and write nothing.
+
+  labelsync sync                                # apply, every group
+  labelsync sync --dry-run                      # print the plan, write nothing
+  labelsync sync --group websites               # only these groups, repeatable
+  labelsync sync --repo specsnl/labelsync       # only these repositories
+  labelsync sync --mode prune                   # also ask what to remove
+  labelsync sync --mode prune --yes             # remove every unconfigured label
+
+Applying is append mode by default: missing labels are created, existing ones
+are updated, and unconfigured labels sitting on a configured colour are
+recoloured. Nothing is ever deleted.
+
+"--mode=prune" additionally lists every unconfigured label as a removal
+candidate, and then asks which of them to delete. Deleting a label removes it
+from every issue and pull request that carries it, and nothing restores that, so
+prune is never implicit: it needs the mode, and removal needs either an answer
+to the prompt or "--yes". Without a terminal on stdin and without "--yes" the
+run refuses rather than prompting a pipe that cannot answer. "--dry-run" only
+lists, and needs neither.
+
+Exit codes follow terraform plan -detailed-exitcode, and the outcome codes are
+bits that combine:
+
+  0  in sync, or applied cleanly   4  some repositories could not be reached
+  1  the run failed                6  both of the above
+  2  --dry-run found pending changes
+
+Run "labelsync export <owner/repo>" first, before the first sync against
+repositories that already have labels. Descriptions are authoritative: a label
+whose description the config does not carry has its description cleared, and
+export is what captures the ones you already have.
+
+Usage:
+  labelsync sync [flags]
+
+Flags:
+      --dry-run[=true|false]   Compute and print the plan, writing nothing
+      --group stringArray      Only sync this group (repeatable)
+  -h, --help[=true|false]      help for sync
+      --mode string            Reconciliation mode: "append" or "prune" (default "append")
+      --repo stringArray       Only sync this owner/repo, bypassing group enumeration (repeatable)
+  -y, --yes[=true|false]       With --mode=prune, remove every unconfigured label without prompting
+
+Global Flags:
+      --concurrency int         Maximum repositories read in parallel (default 8)
+  -c, --config string           Path to the config file (default: ./labels.yml, then the XDG config directory)
+      --debug[=true|false]      Write debug diagnostics to stderr
+      --max-wait duration       Longest a rate-limit backoff may sleep before the run fails (default 15m0s)
+      --no-cache[=true|false]   Ignore the ETag cache for this run
+  -o, --output string           Output format: "pretty" or "json" (default "pretty")
+      --token string            GitHub token (discouraged: visible in shell history and process lists — prefer GH_TOKEN)
+      --write-rate int          Maximum label writes per minute (default 70)

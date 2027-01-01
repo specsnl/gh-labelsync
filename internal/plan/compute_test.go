@@ -300,8 +300,8 @@ func TestCompute(t *testing.T) {
 			},
 		},
 		{
-			name:    "deletes sort last, behind every other kind of action",
-			mode:    ModePrune,
+			name: "deletes sort last, behind every other kind of action",
+			mode: ModePrune,
 			desired: []config.Label{
 				{Name: "a: created", Color: "d73a4a"},
 				{Name: "b: updated", Color: "1d76db"},

@@ -24,6 +24,7 @@ const columnGap = "  "
 // per-repository grouping — but the action, name, and colour columns still have
 // to line up down the page or the changes are unreadable:
 //
+//	yourorg/api
 //	+ create    type: bug       #d73a4a  "Something isn't working"
 //	~ recolour  wontfix         #d73a4a → #16a3c4
 //	= ok        priority: high

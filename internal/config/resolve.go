@@ -709,12 +709,12 @@ func leafSelector(name string, group Group, source, authenticatedUser string) (S
 	// repository outright, so it carries none of them, and nothing downstream
 	// has to remember which fields it may read for which kind.
 	filtered := Selector{
-		Group:        name,
-		Include:      group.Include,
-		Exclude:      group.Exclude,
-		SkipArchived: group.SkipArchived,
-		SkipForks:    group.SkipForks,
-		Visibility:   group.Visibility,
+		Group:         name,
+		Include:       group.Include,
+		Exclude:       group.Exclude,
+		SkipArchived:  group.SkipArchived,
+		SkipForks:     group.SkipForks,
+		Visibility:    group.Visibility,
 		Topics:        group.Topics,
 		ExcludeTopics: group.ExcludeTopics,
 	}

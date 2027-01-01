@@ -19,14 +19,14 @@ concurrency:
 jobs:
   changes:
     name: Changes Filter
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       docs: ${{ steps.filter.outputs.docs }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@v4.0.3
         id: filter
         with:
           filters: |
@@ -34,28 +34,33 @@ jobs:
               - 'docs/**'
               - 'internal/config/schema/**'
               - '.github/workflows/docs.yml'
+              - 'compose.yml'
 
   build:
     name: Build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: changes
     if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.docs == 'true' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           # enableGitInfo needs the history to date each page.
           fetch-depth: 0
 
+      - name: Read the Hugo version from compose.yml
+        id: hugo
+        run: |
+          image=$(yq --exit-status '.services.hugo.image' compose.yml)
+          echo "version=${image##*:v}" >> "$GITHUB_OUTPUT"
+
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
+        uses: peaceiris/actions-hugo@v3.3.0
         with:
-          # Keep in step with the hugomods/hugo tag in compose.yml.
-          hugo-version: 0.165.0
-          extended: true
+          hugo-version: ${{ steps.hugo.outputs.version }}
 
       - name: Cache Hugo modules
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: /tmp/hugo_cache
           key: ${{ runner.os }}-hugo-${{ hashFiles('docs/go.sum') }}
@@ -70,13 +75,13 @@ jobs:
         working-directory: docs
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: docs/public
 
   deploy:
     name: Deploy
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: build
     environment:
       name: github-pages
@@ -84,4 +89,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1

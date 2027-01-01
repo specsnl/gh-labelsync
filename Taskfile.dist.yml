@@ -2,140 +2,28 @@
 version: "3"
 
 includes:
+  actions: ./taskfiles/Taskfile.actions.yml
+  dc: ./taskfiles/Taskfile.dc.yml
   demo: ./taskfiles/Taskfile.demo.yml
   docs: ./taskfiles/Taskfile.docs.yml
   image: ./taskfiles/Taskfile.image.yml
   md: ./taskfiles/Taskfile.md.yml
+  release: ./taskfiles/Taskfile.release.yml
+  go:
+    taskfile: ./taskfiles/Taskfile.go.yml
+    flatten: true
   lint:
     taskfile: ./taskfiles/Taskfile.lint.yml
     flatten: true
 
 silent: true
 
-vars:
-  # The leading v is stripped so a local build and a release agree on how a
-  # version is spelled: goreleaser injects {{ .Version }}, and the release
-  # workflow hands the images metadata-action's version output — both of which
-  # are the tag without it. The fallback is captured before the strip so that a
-  # tree git cannot describe at all yields "dev" rather than an empty version.
-  LABELSYNC_VERSION:
-    sh: described=$(git describe --tags --always --dirty="-dev" 2>/dev/null || echo "dev"); echo "${described#v}"
-
-# env:
-#   BUILDKIT_PROGRESS: plain
-
 tasks:
 
-  dc:
-    desc: Run a docker compose command
-    internal: true
-    vars:
-      FIXUID:
-        sh: echo ${FIXUID:-$(id -u)}
-      FIXGID:
-        sh: echo ${FIXGID:-$(id -g)}
-    cmds:
-      - defer: docker compose rm --stop --force volume-init
-      - FIXUID={{ .FIXUID }} FIXGID={{ .FIXGID }} docker compose {{ .SUB_CMD }} {{ .CLI_ARGS }}
-
-  dc:build:
-    desc: Run docker compose build
-    cmds:
-      - task: dc
-        vars:
-          SUB_CMD: --profile=* build
-
-  dc:run:*:
-    desc: Run a one-off docker compose command
-    vars:
-      SERVICE: '{{ index .MATCH 0 }}'
-      RUN_FLAGS: '{{ .RUN_FLAGS | default "" }}'
-      USER_FLAG: '{{ (ne (.NON_ROOT | default "true") "false") | ternary " --user $(id -u):$(id -g)" "" }}'
-      COMPOSE_SERVICES:
-        sh: COMPOSE_PROFILES="*" docker compose config --services
-    cmds:
-      - task: dc
-        vars:
-          SUB_CMD: 'run --rm {{ .RUN_FLAGS }} {{ .USER_FLAG }} {{ .SERVICE }} {{ .SUB_CMD }}'
-          CLI_ARGS: '{{ .CLI_ARGS }}'
-    requires:
-      vars:
-        - name: SERVICE
-          enum:
-            ref: .COMPOSE_SERVICES | splitLines | compact
-
-  dc:shell:
-    desc: Shell into a docker compose service
-    cmds:
-      - task: dc
-        vars:
-          SUB_CMD: "run --tty --rm go-builder /bin/bash"
-          CLI_ARGS: "{{.CLI_ARGS}}"
-
-  build:
-    desc: Build Labelsync
-    cmds:
-      - task: lint
-      - >-
-        docker buildx bake --file compose.yml
-        --set "go-binary.output=type=local,dest=."
-        --set "go-binary.args.GOARCH={{ARCH}}"
-        --set "go-binary.args.GOOS={{OS}}"
-        --set "go-binary.args.LABELSYNC_VERSION={{.LABELSYNC_VERSION}}"
-        go-binary
-
-  tidy:check:
-    desc: Check that go.mod and go.sum are tidy
-    summary: |
-      Fails, without writing anything, when `go mod tidy` would change go.mod or go.sum.
-
-      Run `task tidy` to apply what it reports.
-    cmds:
-      - task: dc:run:go-builder
-        vars:
-          SUB_CMD: "go mod tidy -diff"
-
-  tidy:
-    desc: Run go mod tidy
-    cmds:
-      - task: dc:run:go-builder
-        vars:
-          SUB_CMD: "go mod tidy"
-
-  test:
-    desc: Run go tests
-    cmds:
-      - task: dc:run:go-builder
-        vars:
-          SUB_CMD: "go test -race -tags=integration ./..."
-
-  test:update:
-    desc: Rewrite the golden files from what the tests produce now
-    summary: |
-      Runs the tests with -update in every package that defines the flag, which
-      rewrites that package's testdata/*.golden files from the current output.
-
-      Then read the diff. A golden that changed is either the change you meant
-      to make or a regression, and the file is the only thing that says which.
-
-      The package list is discovered rather than hardcoded: any test file that
-      declares an -update flag puts its package in. Nothing to remember when a
-      new golden suite lands.
-    cmds:
-      - task: dc:run:go-builder
-        vars:
-          # Single-quoted so the command substitution runs in the container
-          # rather than on the host. -F makes the pattern a literal string, so
-          # the ( and the . in flag.Bool("update" need no regex escaping; the
-          # \" survive because bash leaves a backslash alone inside "..." unless
-          # it precedes $ ` " \ or a newline.
-          SUB_CMD: >-
-            bash -c 'go test $(grep -rlF --include="*_test.go" "flag.Bool(\"update\"" . | xargs -n1 dirname | sort -u) -update'
-
   checkall:
-    desc: Run every check — the tidy check, golangci-lint, hadolint, the Go tests, and markdownlint
+    desc: Run every check — the tidy check, golangci-lint, hadolint, the Go tests, the goreleaser check, and markdownlint
     summary: |
-      The full local check sequence: tidy:check, lint, lint:docker, test, md:check.
+      The full local check sequence: tidy:check, lint, lint:docker, test, release:check, md:check.
 
       Every step reports; none of them writes. Run this before opening a pull request.
     cmds:
@@ -143,14 +31,8 @@ tasks:
       - task: lint
       - task: lint:docker
       - task: test
+      - task: release:check
       - task: md:check
-
-  release:dry-run:
-    desc: Build a snapshot release locally without publishing
-    cmds:
-      - task: dc:run:goreleaser
-        vars:
-          SUB_CMD: release --snapshot --clean
 
   cleanup:
     desc: Cleanup workspace
@@ -159,6 +41,7 @@ tasks:
 
       The following files/dirs are excluded: none
     cmds:
+      - docker compose --profile "*" down --remove-orphans
       - git clean
         -xd
         --force

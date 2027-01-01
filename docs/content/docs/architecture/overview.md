@@ -15,7 +15,8 @@ Full rationale, prior art, and the algorithm in detail:
 
 ```text
 labelsync/
-├── main.go                       # XDG init, cmd.Execute()
+├── action.yml                    # the GitHub Action that installs a released labelsync
+├── main.go                       # Ctrl-C and SIGTERM, the single error print, os.Exit
 ├── go.mod
 └── internal/
     ├── labelsync/                # values every other package depends on
@@ -32,7 +33,10 @@ labelsync/
         ├── exit/                 # exit codes
         ├── output/               # Writer (pretty + NDJSON), table renderers, slog setup
         └── progress/             # the status line drawn on stderr during long phases
+            └── progresstest/     # the recorder that stands in for it in tests
 ```
+
+`docs_test.go` compares this tree with the code: every path in it exists, and every package is in it.
 
 The design plan sketched a `util/validate/` for shared validators. It was never built: every rule
 belongs to the package that has to establish it anyway — label and rename rules to
@@ -46,7 +50,7 @@ Every package the design plan called for has landed.
 | Package                  | Notes                                                                                                        |
 |--------------------------|--------------------------------------------------------------------------------------------------------------|
 | `internal/labelsync`     | XDG config/cache paths, config file names, sentinels, `KindOf`                                               |
-| `internal/util/exit`     | The four exit codes — see [Output & Exit Codes]({{< ref "./output.md" >}})                                   |
+| `internal/util/exit`     | The exit codes — see [Output & Exit Codes]({{< ref "./output.md" >}})                                        |
 | `internal/util/output`   | `Writer`, pretty + NDJSON, TTY detection, `slog` wiring                                                      |
 | `internal/util/progress` | The status line of the long phases — see [Progress]({{< ref "./progress.md" >}})                             |
 | `internal/cmd`           | Every command; `sync` applies in both modes, and owns the prune selection                                    |
@@ -99,7 +103,7 @@ delete — `huh.MultiSelect` on a terminal, `--yes` without one, and a refusal
 `internal/cmd` is the shell around everything else, and it is deliberately thin:
 
 - **`root.go`** builds the root command, defines every persistent flag, and resolves them once in
-  `PersistentPreRunE`. `Execute` / `ExecuteContext` are what `main` calls; `NewRootCmd` is exported
+  `PersistentPreRunE`. `ExecuteContext` is what `main` calls; `NewRootCmd` is exported
   so a test builds the same tree and points `SetOut` / `SetErr` at buffers.
 - **`app.go`** holds the `App`: the output writer, the handle on the debug log level, and the
   resolved persistent-flag values. Every command closes over one, so a test constructs a single
@@ -171,6 +175,9 @@ lives in `main` and nowhere else. Commands return errors; `exit.Of` turns them i
 | `1`  | `exit.Error`   | Error (config invalid, auth failure, unrecoverable API error)      |
 | `2`  | `exit.Drift`   | Drift detected — `--dry-run` found pending actions                 |
 | `4`  | `exit.Skipped` | Applied successfully, but one or more repositories were skipped    |
+
+A run that a signal stopped exits `130` (Ctrl-C) or `143` (SIGTERM) instead; see
+[Output § Stopping on a signal]({{< ref "./output.md#stopping-on-a-signal" >}}).
 
 The outcome codes are disjoint bits and combine — a dry run that both drifts and cannot reach a
 repository exits `6`. Defined in `internal/util/exit`; the rationale is in

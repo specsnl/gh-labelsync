@@ -199,6 +199,9 @@ A repository that cannot be reached partway through is abandoned, the rest are s
 run exits `4`. The exit codes in full, and what to branch on in a CI job, are in
 [Running in CI § Exit codes]({{< ref "./ci.md#exit-codes" >}}).
 
+**Ctrl-C stops an apply cleanly.** The run ends at the write it is on, prints the same `applied:` line with
+what it had changed by then, and exits `130`. Running it again picks up the rest. A second Ctrl-C kills it.
+
 #### What progress looks like
 
 At a terminal, `sync` keeps one status line on **stderr** while it works, rewritten in place and

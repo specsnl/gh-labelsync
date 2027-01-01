@@ -23,6 +23,8 @@ func TestCodes_AreStable(t *testing.T) {
 		{"Error", exit.Error, 1},
 		{"Drift", exit.Drift, 2},
 		{"Skipped", exit.Skipped, 4},
+		{"Interrupted", exit.Interrupted, 130},
+		{"Terminated", exit.Terminated, 143},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.got != tc.want {

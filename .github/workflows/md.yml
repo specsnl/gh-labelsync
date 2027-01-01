@@ -17,15 +17,15 @@ permissions:
 jobs:
   changes:
     name: Changes Filter
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       mdlint: ${{ steps.filter.outputs.mdlint }}
     steps:
       - name: Checkout
         if: github.event_name != 'pull_request'
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@v4.0.3
         id: filter
         with:
           filters: |
@@ -36,19 +36,19 @@ jobs:
 
   mdlint:
     name: Check markdown style
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: changes
     if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.mdlint == 'true' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Lint Markdown files
-        uses: DavidAnson/markdownlint-cli2-action@v25
+        uses: DavidAnson/markdownlint-cli2-action@v25.1.0
 
   gate-mdlint:
     name: Markdown gate
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [changes, mdlint]
     if: always()
     steps:

@@ -32,6 +32,7 @@
         },
         "require_last_push_approval": false,
         "required_review_thread_resolution": true,
+        "require_extra_approval_for_unattributed_changes": true,
         "allowed_merge_methods": [
           "merge"
         ]
@@ -44,11 +45,39 @@
         "do_not_enforce_on_create": false,
         "required_status_checks": [
           {
+            "context": "Actions lockfile",
+            "integration_id": 15368
+          },
+          {
             "context": "Unit tests",
             "integration_id": 15368
           },
           {
             "context": "Integration tests",
+            "integration_id": 15368
+          },
+          {
+            "context": "Unit tests (macOS)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Dockerfile lint",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (binary, linux/amd64)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (binary, linux/arm64)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (debian, linux/amd64)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image (debian, linux/arm64)",
             "integration_id": 15368
           },
           {

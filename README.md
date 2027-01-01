@@ -75,6 +75,9 @@ Or `go install github.com/specsnl/labelsync@latest`, or download a `tar.gz` for 
 the [releases page](https://github.com/specsnl/labelsync/releases) — Linux and macOS, amd64 and
 arm64.
 
+In a GitHub Actions workflow, this repository is the
+[action](https://labelsync.specs.dev/docs/usage/ci/#with-the-action) that installs it.
+
 In a container, `docker run --rm ghcr.io/specsnl/labelsync:0.1 --help` — with a `:0.1-debian` variant
 of every tag for when a step needs a shell.
 
@@ -116,11 +119,11 @@ site: **[labelsync.specs.dev](https://labelsync.specs.dev/)**.
 ## Contributing
 
 Every command runs through [Task](https://taskfile.dev), which wraps the Docker Compose services
-that pin the Go, golangci-lint, Node, and Hugo versions — so a check runs the same way locally as it
+that pin the Go, golangci-lint, goreleaser, Node, and Hugo versions — so a check runs the same way locally as it
 does in CI. Run `task --list` for the full set.
 
 ```sh
-task checkall   # tidy:check, lint, test, md:check — run this before opening a pull request
+task checkall   # every check CI runs on Linux — run this before opening a pull request
 ```
 
 Conventions, workflow, and the house rules that reviews are held to: [AGENTS.md](./AGENTS.md).

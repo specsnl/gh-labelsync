@@ -14,22 +14,27 @@ can branch on, and a [token that can actually write](#the-token).
 
 ```sh
 labelsync sync --dry-run; rc=$?
-(( rc == 1 ))  && exit 1                                  # the run itself failed
+(( rc == 1 || rc > 128 )) && exit "$rc"                   # the run failed, or was stopped
 (( rc & 2 ))   && echo "labels have drifted"
 (( rc & 4 ))   && echo "some repositories were unreachable"
 ```
 
-| Code | Meaning                                                              |
-|------|----------------------------------------------------------------------|
-| `0`  | In sync — nothing to do, or applied successfully with no drift left  |
-| `1`  | The run failed: invalid config, no token, an unrecoverable API error |
-| `2`  | Drift — a `--dry-run` found pending actions                          |
-| `4`  | One or more repositories could not be reached                        |
+| Code  | Meaning                                                              |
+|-------|----------------------------------------------------------------------|
+| `0`   | In sync — nothing to do, or applied successfully with no drift left  |
+| `1`   | The run failed: invalid config, no token, an unrecoverable API error |
+| `2`   | Drift — a `--dry-run` found pending actions                          |
+| `4`   | One or more repositories could not be reached                        |
+| `130` | Stopped by Ctrl-C (SIGINT)                                           |
+| `143` | Stopped by SIGTERM                                                   |
 
 `2` and `4` are **bits and combine** — a dry run that finds drift *and* cannot reach a repository
 exits `6`. Test bits, not equality. `1` stays exclusive: a failed run has no live state to report
 on. Exit `2` prints no error line at all, because the drift *was* the successful result and the
 diff is already on stdout.
+
+`130` and `143` are not bits either, so rule them out before testing one, as above. A run stopped halfway
+through an apply still prints its `applied` line, with what it had changed by then.
 
 `2` is a `--dry-run` code. An apply that succeeds exits `0` however much it changed; there is no
 drift left to report once it has been reconciled.
@@ -167,15 +172,40 @@ jobs:
 - **`permissions: contents: read`** is all the job needs from the automatic token; every write goes
   through the PAT.
 
+### With the action
+
+This repository is also an action that installs `labelsync` on a Linux or macOS runner, `amd64` or `arm64`, and
+adds it to the `PATH`. It can replace the `go install` step: it needs no Go, checks the download against the
+release's `checksums.txt`, and the binary reports its real version.
+
+```yaml
+      - name: Install labelsync
+        uses: specsnl/labelsync@v1.2.3
+```
+
+Replace `v1.2.3` with a [release](https://github.com/specsnl/labelsync/releases). The action was added after
+`v0.2.0`, so that tag and older ones do not work in `uses:`.
+
+| Called with                          | Installs                  |
+|--------------------------------------|---------------------------|
+| The `version` input                  | that version              |
+| A release tag, such as `@v1.2.3`     | that release              |
+| Anything else: a commit SHA, `@main` | the latest stable release |
+
+The tag is also the version, so Dependabot raises both at once. Pinning the action to a commit SHA does not
+pin `labelsync`; set `version` as well.
+
+The action needs no token. Running `labelsync` does: see [The token](#the-token).
+
 ### From a container image
 
-The alternative to installing a toolchain is pulling one. Two images are published to GHCR on every
+The alternative to installing labelsync is pulling it. Two images are published to GHCR on every
 release, as one package with two variants:
 
 | Image                                  | Contents                                                                  |
 |----------------------------------------|---------------------------------------------------------------------------|
 | `ghcr.io/specsnl/labelsync:0.1`        | `scratch` — the binary and a CA bundle, nothing else                      |
-| `ghcr.io/specsnl/labelsync:0.1-debian` | `debian:13.6-slim` — has a shell, so a step can run more than one command |
+| `ghcr.io/specsnl/labelsync:0.1-debian` | `debian:13.8-slim` — has a shell, so a step can run more than one command |
 
 The `-debian` suffix is on every tag the default variant has, plus a bare `:debian`. Both are
 manifest lists over `linux/amd64` and `linux/arm64`, and both run as uid `65534` with the binary as

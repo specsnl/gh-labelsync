@@ -46,7 +46,8 @@ func runApp(t *testing.T, app *cmd.App, extra []*cobra.Command, args ...string) 
 	// back os.Stdin, and whether that is a terminal is up to whoever ran `go test`
 	// — which would make the prune guard's test pass or fail on the environment.
 	root.SetIn(&bytes.Buffer{})
-	root.SetArgs(args)
+	// Never nil: Cobra reads os.Args for nil, which holds the test binary's flags.
+	root.SetArgs(append([]string{}, args...))
 
 	for _, c := range extra {
 		root.AddCommand(c)
@@ -66,6 +67,26 @@ func noopCmd() *cobra.Command {
 // failCmd is a leaf that fails with err, for the exit-code and error_kind paths.
 func failCmd(err error) *cobra.Command {
 	return &cobra.Command{Use: "boom", RunE: func(*cobra.Command, []string) error { return err }}
+}
+
+// The help is the CLI's surface: a command or flag that appears, goes away or is
+// rendered differently by a new version of Cobra shows up in the golden files.
+func TestRoot_Help(t *testing.T) {
+	for _, args := range [][]string{nil, {"--help"}, {"help"}} {
+		_, stdout, stderr, err := run(t, nil, args...)
+		if err != nil || stderr != "" {
+			t.Fatalf("%v: %v, stderr %q", args, err, stderr)
+		}
+
+		assertGolden(t, "help", stdout)
+	}
+
+	_, stdout, _, err := run(t, nil, "sync", "--help")
+	if err != nil {
+		t.Fatalf("sync --help: %v", err)
+	}
+
+	assertGolden(t, "help-sync", stdout)
 }
 
 func TestRoot_FlagDefaults(t *testing.T) {
@@ -231,6 +252,23 @@ func TestRoot_OutcomeCodeTravelsOnASilentCarrier(t *testing.T) {
 	var carrier *exit.Err
 	if !errors.As(err, &carrier) || carrier.Err != nil {
 		t.Errorf("carrier is not silent: %#v", carrier)
+	}
+}
+
+// The Homebrew casks run `labelsync completion <shell>` during the install, so a
+// command tree that stops offering one of these breaks `brew install`.
+func TestRoot_GeneratesTheCompletionsTheCasksInstall(t *testing.T) {
+	for _, shell := range []string{"bash", "zsh", "fish"} {
+		t.Run(shell, func(t *testing.T) {
+			_, stdout, _, err := run(t, nil, "completion", shell)
+			if err != nil {
+				t.Fatalf("completion %s: %v", shell, err)
+			}
+
+			if !strings.Contains(stdout, "labelsync") {
+				t.Errorf("completion %s wrote no script for labelsync: %q", shell, stdout)
+			}
+		})
 	}
 }
 

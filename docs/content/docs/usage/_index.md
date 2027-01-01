@@ -31,5 +31,5 @@ with a stable `error_kind` on failures.
 
 Exit codes follow `terraform plan -detailed-exitcode`: `0` in sync, `1` failed, and the **outcome
 bits** `2` drift and `4` repositories skipped, which combine — a dry run that finds both exits `6`.
-Test bits, not equality. In full: [Running in CI § Exit codes]({{< ref "./ci.md#exit-codes" >}}), and with the
+Test bits, not equality. A run stopped by a signal exits `130` or `143`. In full: [Running in CI § Exit codes]({{< ref "./ci.md#exit-codes" >}}), and with the
 reasoning, [Output & Exit Codes]({{< ref "../architecture/output.md" >}}).
