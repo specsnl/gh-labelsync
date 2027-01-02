@@ -1,8 +1,8 @@
 # Label Sync — Design Plan
 
-> **Repo:** `specsnl/labelsync` · **module:** `github.com/specsnl/labelsync` · **binary:** `labelsync`
-> Distributed as a standalone binary (goreleaser + Homebrew tap), **not** as a `gh` CLI extension —
-> see [Distribution](#distribution).
+> **Repo:** `specsnl/gh-labelsync` · **module:** `github.com/specsnl/gh-labelsync` · **binary:** `labelsync`
+> Distributed as a `gh` extension, a standalone binary (goreleaser + Homebrew tap) and container images — see
+> [Distribution](#distribution).
 
 A Go CLI that synchronises GitHub issue/PR labels across a configured set of repositories,
 using a local YAML file as the source of truth.
@@ -90,8 +90,8 @@ no group resolves to is **never touched** — this is the primary safety propert
 
 ### Modes
 
-> **Both modes landed** — append ([#43](https://github.com/specsnl/labelsync/issues/43)) and prune
-> ([#44](https://github.com/specsnl/labelsync/issues/44)) as `internal/apply`, with the selection in
+> **Both modes landed** — append ([#43](https://github.com/specsnl/gh-labelsync/issues/43)) and prune
+> ([#44](https://github.com/specsnl/gh-labelsync/issues/44)) as `internal/apply`, with the selection in
 > `internal/cmd`. See [Architecture § Apply](./content/docs/architecture/apply.md) and
 > [Usage § Prune](./content/docs/usage/commands.md#prune).
 
@@ -267,7 +267,7 @@ about and can be validated offline. This is a deliberate, slightly conservative 
 
 **Case-insensitive name comparison** mirrors GitHub's own uniqueness rule: a repo cannot hold both
 `Bug` and `bug`, confirmed against the live API in
-[#16](https://github.com/specsnl/labelsync/issues/16) and recorded under
+[#16](https://github.com/specsnl/gh-labelsync/issues/16) and recorded under
 [Label names are case-insensitively unique](#label-names-are-case-insensitively-unique). Two config
 entries differing only by case describe a state GitHub cannot represent, so rejecting them at load
 turns an unavoidable apply-time `422` into a clear config error before any network call.
@@ -288,11 +288,11 @@ Pure function, no I/O:
 func Compute(repo config.Repo, desired []config.Label, current []plan.Label, mode Mode, renames []config.Rename) RepoPlan
 ```
 
-**Landed** ([#26](https://github.com/specsnl/labelsync/issues/26),
-[#27](https://github.com/specsnl/labelsync/issues/27),
-[#28](https://github.com/specsnl/labelsync/issues/28)) — all six steps, both modes. Step 6 produces
+**Landed** ([#26](https://github.com/specsnl/gh-labelsync/issues/26),
+[#27](https://github.com/specsnl/gh-labelsync/issues/27),
+[#28](https://github.com/specsnl/gh-labelsync/issues/28)) — all six steps, both modes. Step 6 produces
 removal *candidates* only; choosing which of them to delete is the prompt's job
-([#44](https://github.com/specsnl/labelsync/issues/44)) and does not live in the planner. What was
+([#44](https://github.com/specsnl/gh-labelsync/issues/44)) and does not live in the planner. What was
 built, prune included, is in
 [Architecture § Planner](./content/docs/architecture/plan.md#prune).
 
@@ -326,11 +326,11 @@ holds `bug`. Skipping the rename when `to` already exists — compared case-inse
 keeps that unreachable. A case-only *drift* (step 5) can never collide this way, since the only
 label its target can match is the label being renamed itself.
 
-**Landed** ([#27](https://github.com/specsnl/labelsync/issues/27)) — the rename pass, including why
+**Landed** ([#27](https://github.com/specsnl/gh-labelsync/issues/27)) — the rename pass, including why
 skipping is silent and what the planner does with a chain validation would have rejected, is in
 [Architecture § Renames](./content/docs/architecture/plan.md#renames).
 
-**Landed** ([#45](https://github.com/specsnl/labelsync/issues/45)) — renames end to end, and the one
+**Landed** ([#45](https://github.com/specsnl/gh-labelsync/issues/45)) — renames end to end, and the one
 claim the whole feature rests on checked against the live API rather than against the documentation:
 [Architecture § Verified against the live API](./content/docs/architecture/github-client.md). The
 migration recipe is in [Usage § Renaming labels](./content/docs/usage/commands.md#renames).
@@ -381,9 +381,9 @@ migration recipe is in [Usage § Renaming labels](./content/docs/usage/commands.
 ```
 
 **Landed** — step 6 in full. `Compute` emits a `Delete` per candidate
-([#28](https://github.com/specsnl/labelsync/issues/28)); `plan.Candidates` and `plan.RetainDeletes`
+([#28](https://github.com/specsnl/gh-labelsync/issues/28)); `plan.Candidates` and `plan.RetainDeletes`
 offer and filter that list, and `--yes` or the interactive `MultiSelect` decides which survive
-([#44](https://github.com/specsnl/labelsync/issues/44)) — the command's half, and the only part of
+([#44](https://github.com/specsnl/gh-labelsync/issues/44)) — the command's half, and the only part of
 prune that involves a terminal. See
 [Architecture § Prune](./content/docs/architecture/plan.md#prune).
 
@@ -429,7 +429,7 @@ type RepoPlan struct {
 }
 ```
 
-**Landed** ([#25](https://github.com/specsnl/labelsync/issues/25)) — the pointer contract, the wire
+**Landed** ([#25](https://github.com/specsnl/gh-labelsync/issues/25)) — the pointer contract, the wire
 form, and why `Repo` appears on both an action and its group are documented in
 [Architecture § Planner](./content/docs/architecture/plan.md).
 
@@ -451,7 +451,7 @@ that is *most different from everything else present*.
 func Allocate(used, reserved []colorful.Color) Allocation
 ```
 
-**Landed** ([#24](https://github.com/specsnl/labelsync/issues/24)) — see
+**Landed** ([#24](https://github.com/specsnl/gh-labelsync/issues/24)) — see
 [Architecture § The allocation rule](./content/docs/architecture/palette.md#the-allocation-rule).
 The return type is an `Allocation` rather than a bare colour: the exhaustion warning below has to
 reach the caller somehow, and the hex form and the winning score are what the caller reports.
@@ -468,7 +468,7 @@ A deterministic HSL grid, filtered for legibility, converted to hex and sorted a
 label text colour automatically from background luminance; near-white and near-black backgrounds
 produce poor contrast.
 
-**Landed** ([#23](https://github.com/specsnl/labelsync/issues/23)) — the grid, its bounds, and the
+**Landed** ([#23](https://github.com/specsnl/gh-labelsync/issues/23)) — the grid, its bounds, and the
 determinism guarantees it carries are documented in
 [Architecture § Colour Palette](./content/docs/architecture/palette.md).
 
@@ -508,7 +508,7 @@ is the plan's half, and is still to come.
 
 ### Label names are case-insensitively unique
 
-**Confirmed empirically** against the live API ([#16](https://github.com/specsnl/labelsync/issues/16)).
+**Confirmed empirically** against the live API ([#16](https://github.com/specsnl/gh-labelsync/issues/16)).
 Four behaviours, all of which the reconciler depends on:
 
 | Request                                                       | Result                                               |
@@ -536,7 +536,7 @@ what the API actually returned.
 
 ### Name and description lengths are counted in code points
 
-**Confirmed empirically** against the live API ([#18](https://github.com/specsnl/labelsync/issues/18)).
+**Confirmed empirically** against the live API ([#18](https://github.com/specsnl/gh-labelsync/issues/18)).
 The documented bounds are right, but the unit and the overflow behaviour were not:
 
 | Request                                     | Result                                                     |
@@ -578,7 +578,7 @@ Two rules follow that the bounds alone do not imply:
 ### Labels work when issues are disabled
 
 Repository-scoped label endpoints are **not** gated on issues being enabled. **Confirmed
-empirically** ([#17](https://github.com/specsnl/labelsync/issues/17)) against a repository with
+empirically** ([#17](https://github.com/specsnl/gh-labelsync/issues/17)) against a repository with
 `has_issues: false`: the full CRUD matrix behaves exactly as it does on an issues-enabled
 repository, and `410 Gone` never appears.
 
@@ -677,8 +677,8 @@ and effectively free.
 Cache entries are keyed by `owner/repo` and carry a schema version so a tool upgrade invalidates
 cleanly. `--no-cache` bypasses; `cache clear` purges.
 
-**Landed** ([#35](https://github.com/specsnl/labelsync/issues/35),
-[#42](https://github.com/specsnl/labelsync/issues/42)). `cache clear` takes a path that ultimately
+**Landed** ([#35](https://github.com/specsnl/gh-labelsync/issues/35),
+[#42](https://github.com/specsnl/gh-labelsync/issues/42)). `cache clear` takes a path that ultimately
 comes from `XDG_CACHE_HOME` and then deletes what is in it, so the bound is explicit: the directory
 has to sit inside the cache home (`ErrUnsafeCacheDir` otherwise) *and* only the entry files
 labelsync itself wrote are ever removed. See
@@ -724,7 +724,7 @@ Label create/update/delete are idempotent enough that retry is always safe.
 
 ### Countdown rendering
 
-> **Landed** ([#37](https://github.com/specsnl/labelsync/issues/37)) — see
+> **Landed** ([#37](https://github.com/specsnl/gh-labelsync/issues/37)) — see
 > [Rate Limiting § The countdown](./content/docs/architecture/rate-limiting.md#the-countdown). Two of
 > the three renderings turned out to be one implementation over `output.Writer`, since the difference
 > between a log line and a structured event is the writer's business; only the in-place line takes the
@@ -758,7 +758,7 @@ Exceeding it exits with an error and a summary of what remained.
 > `export`, `init`, `groups`, `cache`, and `version` — and `sync` applies, in append mode. See
 > [Overview § How the tree is wired](./content/docs/architecture/overview.md#how-the-tree-is-wired).
 > `--yes` and the prune write path landed with
-> [#44](https://github.com/specsnl/labelsync/issues/44).
+> [#44](https://github.com/specsnl/gh-labelsync/issues/44).
 >
 > `init` takes a `--force`, which this sketch does not show, and honours `--config` as its
 > destination rather than only writing into the working directory. What it scaffolds is the
@@ -801,7 +801,7 @@ labelsync [--config <path>]
 existing repositories will clear any description not present in the config. `export` produces a
 faithful starting point so that never happens by accident.
 
-**Landed** ([#40](https://github.com/specsnl/labelsync/issues/40)), with one deviation from the
+**Landed** ([#40](https://github.com/specsnl/gh-labelsync/issues/40)), with one deviation from the
 sketch above: the flag is `--out`, because `-o` is already the shorthand for the global `--output`
 and a second flag claiming the same letter is a `pflag` panic rather than a preference. A
 repository holding two labels of one colour is exported as it is and annotated, because colour
@@ -810,7 +810,7 @@ which of the two to change is not a decision a tool can make. See
 [Usage § `labelsync export`](./content/docs/usage/commands.md#labelsync-export).
 
 `groups` is a pure read command — invaluable for confirming a selector matches what you think
-before running a prune. **Landed** ([#39](https://github.com/specsnl/labelsync/issues/39)): the
+before running a prune. **Landed** ([#39](https://github.com/specsnl/gh-labelsync/issues/39)): the
 table is the product on stdout, and *why* a repository is missing — the filter that removed it, a
 group that resolved to nothing, a `visibility: private` that can only come back empty — is on
 stderr, so a `jq` pipeline keeps the explanation on the terminal. See
@@ -835,10 +835,10 @@ The outcome codes are disjoint bits and combine: a dry run that finds drift *and
 repository exits `6`. `1` stays exclusive — a failed run cannot also report on a live state it never
 established.
 
-**Landed** ([#41](https://github.com/specsnl/labelsync/issues/41)) — `sync` assembles the code by
+**Landed** ([#41](https://github.com/specsnl/gh-labelsync/issues/41)) — `sync` assembles the code by
 OR-ing outcomes as it discovers them; see
 [Overview § Exit codes](./content/docs/architecture/overview.md#exit-codes). Applying landed with it
-([#43](https://github.com/specsnl/labelsync/issues/43)) in append mode: `2` stays a `--dry-run` code,
+([#43](https://github.com/specsnl/gh-labelsync/issues/43)) in append mode: `2` stays a `--dry-run` code,
 because an apply that succeeds has no drift left to report, and a partially applied run exits `4`
 with the repositories it abandoned named. See
 [Architecture § Apply](./content/docs/architecture/apply.md).
@@ -854,7 +854,7 @@ If `--mode=prune` is requested without `--yes` and **stdin is not a TTY**, the t
 with `ErrInteractiveRequired` immediately. It must never present a `huh` prompt to a pipe — that
 hangs a CI job indefinitely, which is the most common way interactive CLIs break in pipelines.
 
-**Landed** ([#44](https://github.com/specsnl/labelsync/issues/44)), with one clarification the sketch
+**Landed** ([#44](https://github.com/specsnl/gh-labelsync/issues/44)), with one clarification the sketch
 above leaves open: `--dry-run` is exempt. A dry run lists the candidates and prompts for nothing, so
 there is nothing to guard, and firing the guard there would remove the one prune a pull-request check
 can run. "Immediately" is taken literally — the refusal is in flag validation, before the config is
@@ -868,7 +868,7 @@ see [Output § What `IsTTY` is still for](./content/docs/architecture/output.md#
 Mirrors specs-cli.
 
 ```text
-labelsync/
+gh-labelsync/
 ├── main.go                       # XDG init, cmd.Execute()
 ├── go.mod
 └── internal/
@@ -1008,7 +1008,7 @@ specsnl/example-platform
 
 NDJSON per action plus a final summary object, so it streams and is parseable mid-run.
 
-**Landed** ([#29](https://github.com/specsnl/labelsync/issues/29)) — both renderings, the collapse of
+**Landed** ([#29](https://github.com/specsnl/gh-labelsync/issues/29)) — both renderings, the collapse of
 a converged repository, and the `"kind":"summary"` discriminator are documented in
 [Architecture § Planner](./content/docs/architecture/plan.md#rendering).
 
@@ -1047,7 +1047,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: specsnl/labelsync-action@v1     # or `go install`
+      - uses: specsnl/gh-labelsync@v1.2.3     # or `gh extension install`
       - name: Check for drift
         if: github.event_name == 'pull_request'
         run: labelsync sync --dry-run --output=json
@@ -1175,18 +1175,24 @@ the backoff logic clean and testable. `resp.NextPage` for enumeration is a bonus
 
 ## Distribution
 
-Distributed as a **standalone binary**, matching specs-cli:
+Distributed as a `gh` extension and as a **standalone binary**:
 
-| Channel  | Command                                          |
-|----------|--------------------------------------------------|
-| Homebrew | `brew install specsnl/tap/labelsync`             |
-| Go       | `go install github.com/specsnl/labelsync@latest` |
-| Binaries | GitHub Releases via goreleaser                   |
+| Channel      | Command                                     |
+|--------------|---------------------------------------------|
+| gh extension | `gh extension install specsnl/gh-labelsync` |
+| Homebrew     | `brew install specsnl/tap/labelsync`        |
+| Container    | `docker run ghcr.io/specsnl/labelsync`      |
+| Binaries     | GitHub Releases via goreleaser              |
 
-Repo name, module name, and binary name all match. No `-cli` suffix — specs-cli needs one because
-`specs` alone is ambiguous as a repo name, whereas `labelsync` is not.
+The repository and the module are named `gh-labelsync`, because `gh` requires the prefix. The binary, the casks
+and the image are named `labelsync`.
 
-### Why not a `gh` CLI extension
+### Why it was not a `gh` extension at first
+
+**Superseded:** labelsync ships as an extension too, since
+[#168](https://github.com/specsnl/gh-labelsync/issues/168). The third reason below stopped being true when
+`gh-release-changes` shipped as an extension and through Homebrew from one goreleaser config. See
+[Library decisions](./content/docs/architecture/library-decisions.md#a-gh-extension-after-all).
 
 A `gh` extension (repo `gh-labelsync`, invoked as `gh labelsync`) was seriously considered. It
 would delete the auth code entirely, need no release pipeline, and `gh` is preinstalled on
@@ -1203,9 +1209,6 @@ GitHub-hosted runners. It was rejected for four reasons:
 4. **`gh label` already exists** as a built-in command group (`list`/`create`/`edit`/`delete`/
    `clone`). `gh label` and `gh labelsync` being unrelated things is a permanent source of
    confusion that documentation cannot fix.
-
-A thin `gh-labelsync` shim repo can be added later without touching this codebase, if the
-extension ergonomics are ever wanted.
 
 ---
 
@@ -1284,13 +1287,13 @@ on. `gh issue list --label parallel-safe` answers "what can I pick up right now"
 
 **Answered:**
 
-- Case-insensitive label uniqueness ([#16](https://github.com/specsnl/labelsync/issues/16))
+- Case-insensitive label uniqueness ([#16](https://github.com/specsnl/gh-labelsync/issues/16))
   — see [Label names are case-insensitively unique](#label-names-are-case-insensitively-unique).
-- Name and description length limits ([#18](https://github.com/specsnl/labelsync/issues/18))
+- Name and description length limits ([#18](https://github.com/specsnl/gh-labelsync/issues/18))
   — see [Name and description lengths are counted in code points](#name-and-description-lengths-are-counted-in-code-points).
-- Labels on issues-disabled repos ([#17](https://github.com/specsnl/labelsync/issues/17))
+- Labels on issues-disabled repos ([#17](https://github.com/specsnl/gh-labelsync/issues/17))
   — confirmed working, see [Labels work when issues are disabled](#labels-work-when-issues-are-disabled).
-- `has_issues: false` reporting ([#17](https://github.com/specsnl/labelsync/issues/17))
+- `has_issues: false` reporting ([#17](https://github.com/specsnl/gh-labelsync/issues/17))
   — yes, an informational note, see
   [Repositories with issues disabled are noted, not skipped](#repositories-with-issues-disabled-are-noted-not-skipped).
 

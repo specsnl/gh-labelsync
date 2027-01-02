@@ -3,12 +3,12 @@ package cmd
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // Version is the binary version, injected at build time:
 //
-//	-ldflags "-X github.com/specsnl/labelsync/internal/cmd.Version=1.2.3"
+//	-ldflags "-X github.com/specsnl/gh-labelsync/internal/cmd.Version=1.2.3"
 //
 // Both .goreleaser.yml and the Dockerfile name this variable by that exact
 // path, so it has to stay in this package under this name — rename it and every
@@ -28,15 +28,15 @@ func newVersionCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Print the labelsync version",
-		Long: `Print the labelsync version.
+		Long: app.help(`Print the labelsync version.
 
 The version is a result, not narration, so it goes to stdout and can be
 captured:
 
-  labelsync version --dont-prettify   # 1.2.3
-  labelsync version --output=json     # {"version":"1.2.3"}
+  {command} version --dont-prettify   # 1.2.3
+  {command} version --output=json     # {"version":"1.2.3"}
 
-The root flag "labelsync --version" is the same as "--dont-prettify".`,
+The root flag "{command} --version" is the same as "--dont-prettify".`),
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			bare, _ := cmd.Flags().GetBool(flagDontPrettify)

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/specsnl/labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/config"
 )
 
 // cataloguePath is this repository's own labels.yml, relative to the package
@@ -120,7 +120,7 @@ func TestCatalogue_TargetsThisRepository(t *testing.T) {
 		t.Fatalf("groups = %v, want a %q group", cfg.Groups, "self")
 	}
 
-	if want := []string{"specsnl/labelsync"}; len(group.Repos) != 1 || group.Repos[0] != want[0] {
+	if want := []string{"specsnl/gh-labelsync"}; len(group.Repos) != 1 || group.Repos[0] != want[0] {
 		t.Errorf("groups.self.repos = %v, want %v", group.Repos, want)
 	}
 }

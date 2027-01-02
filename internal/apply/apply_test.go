@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/apply"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/progress/progresstest"
+	"github.com/specsnl/gh-labelsync/internal/apply"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/progress/progresstest"
 )
 
 // fake is a [apply.Writer] that records what it was asked to do, in the order it

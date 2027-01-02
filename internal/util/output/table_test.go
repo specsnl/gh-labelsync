@@ -8,7 +8,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // diffRows is the design plan's pretty diff sample, as the planner will hand it

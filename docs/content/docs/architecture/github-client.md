@@ -54,7 +54,7 @@ only thing that calls it. Everything downstream reasons about `ErrRepoInaccessib
 `repo_inaccessible` through the struct, while its fields carry what a summary line needs.
 
 `410` is in the taxonomy for robustness rather than because it is expected: the
-[GH-17 spike](https://github.com/specsnl/labelsync/issues/17) verified that repository-scoped label
+[GH-17 spike](https://github.com/specsnl/gh-labelsync/issues/17) verified that repository-scoped label
 endpoints are ungated on `has_issues`, so a repository with issues disabled syncs normally and does
 not produce one. It costs a `case` to handle and would otherwise abort a run over a status nobody
 predicted.
@@ -291,7 +291,7 @@ The id and the `node_id` are unchanged, which is *why* the association survives:
 the label, and the label was edited rather than replaced. The second run reports
 `0 created · 0 updated · 0 deleted · 1 unchanged` and exits `0` — an applied rename finds no source
 and emits nothing, so a `renames:` entry can stay in the config indefinitely. The full transcript is
-in the pull request for [#45](https://github.com/specsnl/labelsync/issues/45).
+in the pull request for [#45](https://github.com/specsnl/gh-labelsync/issues/45).
 
 ### `DeleteLabel` is guarded at the call site
 
@@ -459,5 +459,5 @@ run must not sit out a backoff whose result nothing will use.
 ---
 
 The design record for the API surface, the cost model, and the conditional-request strategy is
-[design.md § GitHub API surface](https://github.com/specsnl/labelsync/blob/main/docs/design.md#github-api-surface) and
-[§ Request efficiency](https://github.com/specsnl/labelsync/blob/main/docs/design.md#request-efficiency).
+[design.md § GitHub API surface](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#github-api-surface) and
+[§ Request efficiency](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#request-efficiency).

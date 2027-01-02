@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/progress/progresstest"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/progress/progresstest"
 )
 
 // TestSync_ReportsEveryPhase runs a prune end to end with a recorder in place of

@@ -9,12 +9,12 @@ repository it reads the current labels, resolves the desired set, computes an or
 then applies it — or prints it, under `--dry-run`.
 
 Full rationale, prior art, and the algorithm in detail:
-[design.md](https://github.com/specsnl/labelsync/blob/main/docs/design.md).
+[design.md](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md).
 
 ## Package structure
 
 ```text
-labelsync/
+gh-labelsync/
 ├── action.yml                    # the GitHub Action that installs a released labelsync
 ├── main.go                       # Ctrl-C and SIGTERM, the single error print, os.Exit
 ├── go.mod
@@ -107,7 +107,10 @@ delete — `huh.MultiSelect` on a terminal, `--yes` without one, and a refusal
   so a test builds the same tree and points `SetOut` / `SetErr` at buffers.
 - **`app.go`** holds the `App`: the output writer, the handle on the debug log level, and the
   resolved persistent-flag values. Every command closes over one, so a test constructs a single
-  `App` and drives the whole tree through it.
+  `App` and drives the whole tree through it. `App.CommandName` is what the user types, `labelsync` or
+  `gh labelsync`. `main` derives it once from the name of the executable, because `gh` saves an extension
+  under its repository name, `gh-labelsync`. Help texts write it as `{command}`. Text that names the tool, and
+  the files `export` and `init` write, always say `labelsync`, so they do not depend on the install route.
 - **`init.go`** writes the starter config. The file it writes belongs to `internal/config` —
   `config.Scaffold()` — so it is validated by that package's own suite rather than being a string
   literal here that nothing checks; see
@@ -148,7 +151,7 @@ delete — `huh.MultiSelect` on a terminal, `--yes` without one, and a refusal
   it is pointed at is bounded explicitly; see
   [GitHub Client § Inspecting and clearing]({{< ref "./github-client.md#inspecting-and-clearing-the-cache" >}}).
 - **`version.go`** owns `Version`, the variable `.goreleaser.yml` and the `Dockerfile` inject with
-  `-ldflags -X github.com/specsnl/labelsync/internal/cmd.Version`. That path is a build-file string
+  `-ldflags -X github.com/specsnl/gh-labelsync/internal/cmd.Version`. That path is a build-file string
   the compiler never checks, so `version_test.go` asserts both files still name it — a rename would
   otherwise ship every release as `dev`. What each build produces is in
   [Versioning]({{< ref "./versioning.md" >}}).
@@ -243,7 +246,7 @@ mid-run, `410` — are collected and reported at the end rather than aborting th
 A repository with issues disabled is **not** one of those failures: repository-scoped label
 endpoints are ungated on `has_issues`, verified over the full CRUD matrix, so such repositories
 sync normally and `410` never appears on them. See
-[Labels work when issues are disabled](https://github.com/specsnl/labelsync/blob/main/docs/design.md#labels-work-when-issues-are-disabled).
+[Labels work when issues are disabled](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#labels-work-when-issues-are-disabled).
 
 ## Testing
 

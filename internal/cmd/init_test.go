@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // TestInit_WritesTheScaffold covers the whole of the happy path: the file lands

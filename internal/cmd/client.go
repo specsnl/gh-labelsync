@@ -4,11 +4,11 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/github/ratelimit"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/progress"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/github/ratelimit"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/progress"
 )
 
 // client resolves a token and builds the GitHub client every network command

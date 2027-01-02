@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // groupRow is the `labelsync groups` shape: the row type both writers project,

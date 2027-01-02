@@ -53,7 +53,7 @@ runs:
           *) fail "There is no labelsync release for $RUNNER_ARCH." ;;
         esac
 
-        releases=https://github.com/specsnl/labelsync/releases
+        releases=https://github.com/specsnl/gh-labelsync/releases
         if [[ "$tag" == latest ]]; then
           url="$releases/latest/download"
         else

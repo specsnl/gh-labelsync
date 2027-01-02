@@ -18,11 +18,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // hangEnv makes the test binary run a command that ignores its context, for
@@ -45,7 +45,7 @@ func TestMain(m *testing.M) {
 // runTree is run over the real command tree, with a `wait` command added that
 // calls wait.
 func runTree(stdout, stderr io.Writer, wait func(context.Context) error, args ...string) exit.Code {
-	return runApp(cmd.NewApp(), stdout, stderr, wait, args...)
+	return runApp(cmd.NewApp(labelsync.AppName), stdout, stderr, wait, args...)
 }
 
 func runApp(app *cmd.App, stdout, stderr io.Writer, wait func(context.Context) error, args ...string) exit.Code {
@@ -58,6 +58,26 @@ func runApp(app *cmd.App, stdout, stderr io.Writer, wait func(context.Context) e
 	}})
 
 	return run(app, root.ExecuteContext)
+}
+
+func TestCommandName(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		path string
+		want string
+	}{
+		{"the gh extension", "/home/me/.local/share/gh/extensions/gh-labelsync/gh-labelsync", "gh labelsync"},
+		{"Homebrew", "/opt/homebrew/bin/labelsync", "labelsync"},
+		{"a downloaded release file", "labelsync-linux-amd64", "labelsync"},
+		{"only the directory has the prefix", "/src/gh-labelsync/labelsync", "labelsync"},
+		{"an unknown path", "", "labelsync"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := commandName(tc.path); got != tc.want {
+				t.Errorf("commandName(%q) = %q, want %q", tc.path, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestRun_WithoutASignal(t *testing.T) {
@@ -161,7 +181,7 @@ labels:
 		t.Fatalf("writing the config: %v", err)
 	}
 
-	app := cmd.NewApp()
+	app := cmd.NewApp(labelsync.AppName)
 	app.GitHub = []github.Option{github.WithBaseURL(server.URL), github.WithCacheDir(t.TempDir())}
 
 	var stdout, stderr bytes.Buffer

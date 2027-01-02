@@ -698,4 +698,4 @@ capture `--debug` output, which is precisely the testability the accessors exist
 ---
 
 The design record for both renderings and the exit-code contract is
-[design.md § Output](https://github.com/specsnl/labelsync/blob/main/docs/design.md#output) and [§ Exit codes](https://github.com/specsnl/labelsync/blob/main/docs/design.md#exit-codes).
+[design.md § Output](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#output) and [§ Exit codes](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#exit-codes).

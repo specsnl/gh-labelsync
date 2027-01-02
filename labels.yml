@@ -12,7 +12,7 @@ version: 1
 groups:
   self:
     repos:
-      - specsnl/labelsync
+      - specsnl/gh-labelsync
 
 # ── Fallback groups for labels that don't specify any ─────────────────
 defaults:

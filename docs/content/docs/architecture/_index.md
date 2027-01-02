@@ -8,7 +8,7 @@ For how to *drive* the tool, see [Usage]({{< ref "../usage" >}}).
 
 These pages describe **what has been built**. The forward-looking plan — goals, prior art, the
 reconciliation algorithm, milestones, and open questions — lives in
-[design.md](https://github.com/specsnl/labelsync/blob/main/docs/design.md). As each subsystem
+[design.md](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md). As each subsystem
 lands, its behaviour moves from the design plan into this section.
 
 | Page                                                      | Covers                                                                            |

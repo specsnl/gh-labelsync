@@ -27,7 +27,7 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG GOOS
 ARG GOARCH
-ARG GO_MODULE=github.com/specsnl/labelsync
+ARG GO_MODULE=github.com/specsnl/gh-labelsync
 ARG LABELSYNC_VERSION=dev
 
 RUN --mount=type=cache,target=/go/pkg/mod \

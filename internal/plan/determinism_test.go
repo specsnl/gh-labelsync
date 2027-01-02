@@ -24,9 +24,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // repoState is one repository's existing labels, as the enumerator would have

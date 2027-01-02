@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // TestOpenStoreBoundsTheDirectory pins the check that stands between a

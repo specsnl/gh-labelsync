@@ -7,7 +7,7 @@ import (
 
 	"github.com/lucasb-eyer/go-colorful"
 
-	"github.com/specsnl/labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/config"
 )
 
 // repo is the repository every test computes against. Compute does nothing with

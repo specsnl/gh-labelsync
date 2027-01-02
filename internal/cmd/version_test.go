@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
 )
 
 // The version is the product of the command, so it belongs on stdout: a user
@@ -147,7 +147,7 @@ func TestVersion_DefaultsToDev(t *testing.T) {
 // into nothing, and every release would silently ship as "dev" — so the paths
 // are asserted against the source rather than trusted.
 func TestVersion_BuildFilesInjectThisVariable(t *testing.T) {
-	const want = "github.com/specsnl/labelsync/internal/cmd.Version"
+	const want = "github.com/specsnl/gh-labelsync/internal/cmd.Version"
 
 	for _, file := range []string{"../../.goreleaser.yml", "../../Dockerfile"} {
 		content, err := os.ReadFile(file)
@@ -158,7 +158,7 @@ func TestVersion_BuildFilesInjectThisVariable(t *testing.T) {
 		// The Dockerfile builds the path from ${GO_MODULE}, so match the suffix
 		// the module variable is prepended to rather than the literal.
 		if !strings.Contains(string(content), want) &&
-			!strings.Contains(string(content), strings.TrimPrefix(want, "github.com/specsnl/labelsync")) {
+			!strings.Contains(string(content), strings.TrimPrefix(want, "github.com/specsnl/gh-labelsync")) {
 			t.Errorf("%s does not inject %s; a release built from it would ship as %q", file, want, "dev")
 		}
 	}

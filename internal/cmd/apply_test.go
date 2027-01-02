@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // labelStore is a GitHub that remembers. Applying is the first code in the

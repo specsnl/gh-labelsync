@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/specsnl/labelsync/internal/github/ratelimit"
-	"github.com/specsnl/labelsync/internal/util/progress/progresstest"
+	"github.com/specsnl/gh-labelsync/internal/github/ratelimit"
+	"github.com/specsnl/gh-labelsync/internal/util/progress/progresstest"
 )
 
 // countdown is a ratelimit.Reporter that checks, at the moment it is asked to

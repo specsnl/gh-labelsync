@@ -8,8 +8,8 @@ import (
 
 	"github.com/adrg/xdg"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // minimalConfig is enough YAML to parse; the resolution tests care about which

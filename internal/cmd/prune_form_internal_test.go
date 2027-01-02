@@ -12,7 +12,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/specsnl/labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/plan"
 )
 
 // candidatesFor is n removal candidates over n repositories, all carrying the same

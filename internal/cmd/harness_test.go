@@ -12,8 +12,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // testToken is what every end-to-end command test authenticates with. It is
@@ -34,7 +35,7 @@ func fakeGitHub(t *testing.T, handler http.Handler) (*cmd.App, []string) {
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
 
-	app := cmd.NewApp()
+	app := cmd.NewApp(labelsync.AppName)
 	app.GitHub = []github.Option{
 		github.WithBaseURL(server.URL),
 		github.WithCacheDir(t.TempDir()),

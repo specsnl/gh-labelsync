@@ -205,4 +205,4 @@ through — see [GitHub client § the update request]({{< ref "./github-client.m
 ---
 
 The design record this grew out of — the ordering rules and the reconciliation algorithm in full — is
-[design.md § Reconciliation algorithm](https://github.com/specsnl/labelsync/blob/main/docs/design.md#reconciliation-algorithm).
+[design.md § Reconciliation algorithm](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#reconciliation-algorithm).

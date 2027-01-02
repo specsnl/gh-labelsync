@@ -8,11 +8,14 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strings"
 	"syscall"
 
-	"github.com/specsnl/labelsync/internal/cmd"
-	"github.com/specsnl/labelsync/internal/util/exit"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/cmd"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // main is the only place in labelsync that calls os.Exit. It skips deferred
@@ -20,11 +23,24 @@ import (
 // locks, and unflushed writers. Commands return an error; the code is derived
 // from it here.
 func main() {
-	app := cmd.NewApp()
+	// Without a path the name falls back to the standalone command.
+	executable, _ := os.Executable()
+
+	app := cmd.NewApp(commandName(executable))
 
 	os.Exit(int(run(app, func(ctx context.Context) error {
 		return cmd.ExecuteContext(ctx, app)
 	})))
+}
+
+// commandName is what the user types to run the file at path. gh saves an
+// extension's binary under its repository name, which must start with "gh-".
+func commandName(path string) string {
+	if strings.HasPrefix(filepath.Base(path), "gh-") {
+		return "gh " + labelsync.AppName
+	}
+
+	return labelsync.AppName
 }
 
 // run calls execute with a context that the first Ctrl-C or SIGTERM cancels, so

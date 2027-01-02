@@ -24,8 +24,8 @@ import (
 	gogithub "github.com/google/go-github/v76/github"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // reposPerPage is the maximum GitHub allows, and the whole cost model: fifty

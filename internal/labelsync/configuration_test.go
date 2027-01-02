@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/adrg/xdg"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 func TestConfigDir_XDGOverride(t *testing.T) {

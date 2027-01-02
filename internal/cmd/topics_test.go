@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // topicsConfig selects by topic: every specsnl repository carrying both docker

@@ -1,5 +1,7 @@
 version: 2
 
+project_name: labelsync
+
 builds:
   - id: labelsync
     main: .
@@ -9,14 +11,20 @@ builds:
       - -tags=netgo
     ldflags:
       - -s -w
-      - -X github.com/specsnl/labelsync/internal/cmd.Version={{ .Version }}
+      - -X github.com/specsnl/gh-labelsync/internal/cmd.Version={{ .Version }}
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin]
     goarch: [amd64, arm64]
 
 archives:
-  - formats: [tar.gz]
+  - id: gh-extension
+    ids: [labelsync]
+    formats: [binary]
+    name_template: "labelsync-{{ .Os }}-{{ .Arch }}"
+  - id: archive
+    ids: [labelsync]
+    formats: [tar.gz]
     name_template: "labelsync_{{ .Os }}_{{ .Arch }}"
 
 notarize:
@@ -39,19 +47,20 @@ checksum:
 release:
   github:
     owner: specsnl
-    name: labelsync
+    name: gh-labelsync
   draft: false
   prerelease: auto
 
 homebrew_casks:
   - &cask
     name: labelsync@rc
+    ids: [archive]
     binaries: [labelsync]
     repository:
       owner: specsnl
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: "https://github.com/specsnl/labelsync"
+    homepage: "https://github.com/specsnl/gh-labelsync"
     description: "A GitHub label synchronization tool"
     directory: Casks
     generate_completions_from_executable:

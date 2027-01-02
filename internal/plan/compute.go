@@ -15,8 +15,8 @@ import (
 
 	"github.com/lucasb-eyer/go-colorful"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/palette"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/palette"
 )
 
 // Mode selects how far reconciliation goes. Append is additive and never

@@ -4,7 +4,7 @@ weight: 12
 ---
 
 A release is one git tag. Pushing `v1.2.3` runs
-[`.github/workflows/release.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/release.yml),
+[`.github/workflows/release.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/release.yml),
 which has two independent halves: `release` runs goreleaser once — building every binary, creating
 the GitHub release, and committing the cask *for that tag's channel* to
 [`specsnl/homebrew-tap`](https://github.com/specsnl/homebrew-tap) — while four `image*` jobs call the
@@ -23,14 +23,14 @@ half holds the other's token, and a reusable workflow inherits nothing it is not
 
 ## What a release produces
 
-Four archives, one per platform, plus `checksums.txt`:
+An archive and a raw binary per platform, plus `checksums.txt`:
 
-| Archive                         | Contents                            |
-|---------------------------------|-------------------------------------|
-| `labelsync_darwin_amd64.tar.gz` | `labelsync`, `LICENSE`, `README.md` |
-| `labelsync_darwin_arm64.tar.gz` | as above                            |
-| `labelsync_linux_amd64.tar.gz`  | as above                            |
-| `labelsync_linux_arm64.tar.gz`  | as above                            |
+| File                           | Contents                            | Used by                                  |
+|--------------------------------|-------------------------------------|------------------------------------------|
+| `labelsync_<os>_<arch>.tar.gz` | `labelsync`, `LICENSE`, `README.md` | The casks, the action, a manual download |
+| `labelsync-<os>-<arch>`        | `labelsync`, not packed             | `gh extension install`                   |
+
+The platforms are `linux` and `darwin`, each on `amd64` and `arm64`.
 
 Every binary is `CGO_ENABLED=0` and `-tags=netgo`, so it is statically linked and depends on nothing
 on the target machine. `-trimpath` and `-s -w` keep build paths out of it and the symbol table small.
@@ -45,25 +45,42 @@ And two container images — one package, two variants — each a manifest list 
 
 ## The four channels
 
-| Channel   | Command                                          | Version it reports    |
-|-----------|--------------------------------------------------|-----------------------|
-| Homebrew  | `brew install specsnl/tap/labelsync`             | the tag, e.g. `1.2.3` |
-| Binaries  | download from the releases page                  | the tag               |
-| Container | `docker run ghcr.io/specsnl/labelsync:1.2.3`     | the tag               |
-| Go        | `go install github.com/specsnl/labelsync@latest` | `dev`                 |
+| Channel      | Command                                      | Run it as      |
+|--------------|----------------------------------------------|----------------|
+| gh extension | `gh extension install specsnl/gh-labelsync`  | `gh labelsync` |
+| Homebrew     | `brew install specsnl/tap/labelsync`         | `labelsync`    |
+| Binaries     | download from the releases page              | `labelsync`    |
+| Container    | `docker run ghcr.io/specsnl/labelsync:1.2.3` | `labelsync`    |
 
-Homebrew has a fourth, opt-in entry point: `brew install specsnl/tap/labelsync@rc`, which tracks
-the most recent tag whether it is stable or not — see
+All four report the tag as their version, such as `1.2.3`. Homebrew has a second, opt-in entry point:
+`brew install specsnl/tap/labelsync@rc`, which tracks the most recent tag whether it is stable or not — see
 [Stable and rc are two casks](#stable-and-rc-are-two-casks).
 
-`go install` compiles from source with no `-ldflags`, so its binaries report `dev` — that is the
-documented fallback, not a broken build. It is the only channel that does: the three that ship a
-*release artifact* all carry a real version. Someone who needs `labelsync version` to mean something
-should use any of the other three.
+Only the repository and the Go module are called `gh-labelsync`, because `gh` requires the prefix there. The
+binary, the casks, the image, the config directory and this site are called `labelsync`.
 
-`@latest` resolves to the highest release tag, and falls back to the highest *pre-release* tag only
-while no release tag exists. During a `v0.1.0-rc.N` series `@latest` therefore gets the rc; once
-`v0.1.0` lands, it never returns an rc again.
+## The gh extension
+
+- **`gh` finds the binary by the end of its name.** It downloads the first release file that ends in
+  `<os>-<arch>`, and saves it as `gh-labelsync`. The archives use underscores, so they never match.
+- **The saved name decides what the help says.** `main` reads the name of its own executable: with a `gh-`
+  prefix, help and hints say `gh labelsync`. See
+  [Overview § How the tree is wired]({{< ref "./overview.md#how-the-tree-is-wired" >}}).
+- **A release candidate cannot be installed until a stable release has the raw binaries.** `gh` checks the
+  latest stable release for them first, even with `--pin`. `v0.2.0` and older do not have them.
+- **`gh` does not pass its token on.** The extension resolves one like the standalone command does, and finds the
+  login of `gh` in the last two steps; see [Authentication]({{< ref "./authentication.md" >}}).
+- **`gh` only completes the name of an extension,** not its commands or flags
+  ([cli/cli#5309](https://github.com/cli/cli/issues/5309)). The help of the extension therefore leaves out the
+  `completion` command.
+- **`gh` signs the binary again on Apple silicon,** with an ad-hoc signature that replaces
+  [ours](#signing-and-notarizing).
+
+`task install` builds the checkout and installs it as the extension. It builds in `dev/gh-labelsync/`, because
+`gh extension install .` needs an executable with the name of its directory, and links to that directory.
+
+Why labelsync became an extension is in
+[Library decisions § A `gh` extension after all]({{< ref "./library-decisions.md#a-gh-extension-after-all" >}}).
 
 ## The Homebrew cask
 
@@ -103,6 +120,9 @@ The shared body — `repository`, `homepage`, `description`, `directory`, the co
 anchor on the rc entry that the stable entry merges, so the two cannot drift; the entry order is what the
 anchor needs, since goreleaser rejects an unknown top-level key to hang one on. Stable overrides only
 `name` and adds `skip_upload`.
+
+`ids: [archive]` picks the archives for the casks. Every platform also has a raw binary, and goreleaser cannot
+choose between the two itself.
 
 `binaries: [labelsync]` on both entries is load-bearing. goreleaser defaults `binaries` to the cask
 *name*, so the rc entry would otherwise emit `binary "labelsync@rc"` while the archive contains
@@ -160,8 +180,8 @@ install hook instead.
 
 ## The GitHub Action
 
-[`action.yml`](https://github.com/specsnl/labelsync/blob/main/action.yml) in the repository root makes the
-repository itself an action, `specsnl/labelsync@<tag>`, that installs a released binary on a runner. How to
+[`action.yml`](https://github.com/specsnl/gh-labelsync/blob/main/action.yml) in the repository root makes the
+repository itself an action, `specsnl/gh-labelsync@<tag>`, that installs a released binary on a runner. How to
 use it is in [Running in CI]({{< ref "../usage/ci.md#with-the-action" >}}). Pushing a tag publishes it; goreleaser
 has no part in it.
 
@@ -184,7 +204,7 @@ would otherwise block its own fix.
 ## The container images
 
 Both images come out of the same
-[`Dockerfile`](https://github.com/specsnl/labelsync/blob/main/Dockerfile) the local build uses, and
+[`Dockerfile`](https://github.com/specsnl/gh-labelsync/blob/main/Dockerfile) the local build uses, and
 both are published by the organisation's shared pipeline in
 [`specsnl/github-actions`](https://github.com/specsnl/github-actions) — `build-go-cli.yml` per
 platform, then `merge-go-cli.yml` to merge the digests into a manifest list. The whole of it is four
@@ -306,9 +326,9 @@ several registries render as phantom platforms.
 ### The pull-request guard
 
 A broken Dockerfile should fail on the pull request, not while a tag is being cut. The `image` job in
-[`ci.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/ci.yml) builds both
+[`ci.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/ci.yml) builds both
 stages on both architectures — four jobs — and runs
-[`test/image.bats`](https://github.com/specsnl/labelsync/blob/main/test/image.bats) against each
+[`test/image.bats`](https://github.com/specsnl/gh-labelsync/blob/main/test/image.bats) against each
 result.
 
 It calls the shared `build-image` action directly rather than `build-go-cli.yml`, because the image
@@ -338,7 +358,7 @@ The same script runs locally: `task image:smoke` builds both images and drives b
 container that reaches the host daemon over a socket proxy.
 
 The four `Image (...)` checks are required checks in
-[`.github/rulesets/Main.json`](https://github.com/specsnl/labelsync/blob/main/.github/rulesets/Main.json).
+[`.github/rulesets/Main.json`](https://github.com/specsnl/gh-labelsync/blob/main/.github/rulesets/Main.json).
 GitHub does not read that file: a change to it takes effect once it is imported under Settings →
 Rules → Rulesets.
 
@@ -446,7 +466,7 @@ image — so a Go upgrade always changes both.
 ### The actions lockfile
 
 The workflows name full versions of actions, and
-[`.github/workflows/actions.lock`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/actions.lock)
+[`.github/workflows/actions.lock`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/actions.lock)
 records the commit behind each one, including the actions those actions use. GitHub runs the recorded
 commit, so a tag that is moved later changes nothing here.
 
@@ -470,7 +490,7 @@ both operating systems on every pull request. The macOS binaries are
 This site is the other thing the repository publishes, and it ships on its own schedule: not on a
 tag, but on every push to `main` that touches `docs/**`, the config schema, `compose.yml` or the
 workflow itself.
-[`.github/workflows/docs.yml`](https://github.com/specsnl/labelsync/blob/main/.github/workflows/docs.yml)
+[`.github/workflows/docs.yml`](https://github.com/specsnl/gh-labelsync/blob/main/.github/workflows/docs.yml)
 runs `hugo --minify` in `docs/` and hands `docs/public/` to `actions/deploy-pages`. There is no
 `gh-pages` branch: Pages is configured with **GitHub Actions** as its source, so the artifact the
 workflow uploads *is* the deployment.
@@ -516,6 +536,5 @@ covers subdomains, so no per-repository verification step is needed.
 
 ---
 
-The design record this grew out of — including why a `gh` CLI extension was considered and rejected
-— is
-[design.md § Distribution](https://github.com/specsnl/labelsync/blob/main/docs/design.md#distribution).
+The design record this grew out of, including why a `gh` extension was first rejected, is
+[design.md § Distribution](https://github.com/specsnl/gh-labelsync/blob/main/docs/design.md#distribution).

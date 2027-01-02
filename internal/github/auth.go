@@ -29,7 +29,7 @@ import (
 
 	"github.com/cli/go-gh/v2/pkg/auth"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // Host is the only GitHub host labelsync talks to. GitHub Enterprise Server is

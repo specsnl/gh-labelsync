@@ -9,12 +9,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/apply"
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/apply"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
 )
 
 // The flags sync adds to the persistent set.
@@ -35,15 +35,15 @@ func newSyncCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "sync",
 		Short: "Reconcile labels against the config",
-		Long: `Make every selected repository match the config, or with --dry-run, print what
+		Long: app.help(`Make every selected repository match the config, or with --dry-run, print what
 that would take and write nothing.
 
-  labelsync sync                                # apply, every group
-  labelsync sync --dry-run                      # print the plan, write nothing
-  labelsync sync --group websites               # only these groups, repeatable
-  labelsync sync --repo specsnl/labelsync       # only these repositories
-  labelsync sync --mode prune                   # also ask what to remove
-  labelsync sync --mode prune --yes             # remove every unconfigured label
+  {command} sync                                # apply, every group
+  {command} sync --dry-run                      # print the plan, write nothing
+  {command} sync --group websites               # only these groups, repeatable
+  {command} sync --repo specsnl/gh-labelsync    # only these repositories
+  {command} sync --mode prune                   # also ask what to remove
+  {command} sync --mode prune --yes             # remove every unconfigured label
 
 Applying is append mode by default: missing labels are created, existing ones
 are updated, and unconfigured labels sitting on a configured colour are
@@ -64,10 +64,10 @@ bits that combine:
   1  the run failed                6  both of the above
   2  --dry-run found pending changes
 
-Run "labelsync export <owner/repo>" first, before the first sync against
+Run "{command} export <owner/repo>" first, before the first sync against
 repositories that already have labels. Descriptions are authoritative: a label
 whose description the config does not carry has its description cleared, and
-export is what captures the ones you already have.`,
+export is what captures the ones you already have.`),
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			opts, err := syncOptions(app, cmd)

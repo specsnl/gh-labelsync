@@ -16,13 +16,41 @@ tasks:
     desc: Build labelsync for this machine
     cmds:
       - task: lint
+      - task: binary
+        vars: { DEST: . }
+
+  binary:
+    internal: true
+    cmds:
       - >-
         docker buildx bake --file compose.yml
-        --set "go-binary.output=type=local,dest=."
+        --set "go-binary.output=type=local,dest={{.DEST}}"
         --set "go-binary.args.GOARCH={{ARCH}}"
         --set "go-binary.args.GOOS={{OS}}"
         --set "go-binary.args.LABELSYNC_VERSION={{.LABELSYNC_VERSION}}"
         go-binary
+    requires:
+      vars: [DEST]
+
+  install:
+    desc: Build this checkout and install it as the gh extension, in place of an installed release
+    summary: |
+      Builds dev/gh-labelsync/gh-labelsync and links the extension to that directory.
+
+      `gh extension install .` needs an executable with the name of its directory,
+      and that name has to start with gh-. Run this task again after a change; go
+      back to a release with:
+
+        gh extension remove labelsync
+        gh extension install specsnl/gh-labelsync
+    vars:
+      DIR: dev/gh-labelsync
+    cmds:
+      - task: binary
+        vars: { DEST: '{{ .DIR }}' }
+      - mv {{ .DIR }}/labelsync {{ .DIR }}/gh-labelsync
+      - gh extension remove labelsync 2>/dev/null || true
+      - cd {{ .DIR }} && gh extension install .
 
   tidy:check:
     desc: Check that go.mod and go.sum are tidy

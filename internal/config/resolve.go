@@ -10,7 +10,7 @@ import (
 
 	"github.com/danwakefield/fnmatch"
 
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 // repoNamePattern matches one half of an owner/repo reference. It is GitHub's

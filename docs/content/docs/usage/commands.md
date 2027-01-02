@@ -13,6 +13,9 @@ labelsync [flags] <command>
 
 `labelsync --help` prints the tree; `labelsync <command> --help` prints one command.
 
+Installed as a `gh` extension, the command is `gh labelsync`, and the help and the hints say so. These pages write
+`labelsync`; everything else is the same.
+
 ## Global flags
 
 Every command accepts these.
@@ -100,10 +103,10 @@ is a miss rather than an error, and clearing it costs the next run one request p
 Writes a repository's current labels as a config file.
 
 ```sh
-labelsync export specsnl/labelsync                  # to stdout
-labelsync export specsnl/labelsync > labels.yml     # the same, redirected
-labelsync export specsnl/labelsync --out labels.yml # written for you
-labelsync export specsnl/labelsync --out ./ops      # ops/labels.yml
+labelsync export specsnl/gh-labelsync                  # to stdout
+labelsync export specsnl/gh-labelsync > labels.yml     # the same, redirected
+labelsync export specsnl/gh-labelsync --out labels.yml # written for you
+labelsync export specsnl/gh-labelsync --out ./ops      # ops/labels.yml
 ```
 
 **Run this before your first sync against repositories that already have labels.** Descriptions are
@@ -148,7 +151,7 @@ prints the diff, and writes nothing.
 labelsync sync                                        # apply, every group
 labelsync sync --dry-run                              # print the plan, write nothing
 labelsync sync --group websites                       # only these groups, repeatable
-labelsync sync --repo specsnl/labelsync               # only these repositories, repeatable
+labelsync sync --repo specsnl/gh-labelsync            # only these repositories, repeatable
 labelsync sync --dry-run --mode prune                 # also list what would be removed
 labelsync sync --mode prune                           # list them, then ask which to remove
 labelsync sync --mode prune --yes                     # remove every unconfigured label

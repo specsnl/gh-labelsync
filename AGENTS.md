@@ -1,7 +1,8 @@
 # Labelsync
 
-- **Binary:** `labelsync`
-- **Module:** `github.com/specsnl/labelsync`
+- **Repository:** `specsnl/gh-labelsync`, with the prefix `gh` requires of an extension
+- **Binary:** `labelsync`, or `gh labelsync` as the extension
+- **Module:** `github.com/specsnl/gh-labelsync`
 
 A Go CLI that synchronises GitHub issue/PR labels across a configured set of repositories, using a
 local YAML file as the source of truth. Structure, conventions, and library choices deliberately
@@ -35,6 +36,7 @@ Run `task --list` for the full set. The ones used most:
 | `task md:check`        | markdownlint over every Markdown file                                                             |
 | `task md:fix`          | Align Markdown tables, then apply autofixable rules                                               |
 | `task build`           | Build the binary into the working directory                                                       |
+| `task install`         | Build this checkout and install it as the `gh` extension                                          |
 | `task image:build`     | Load both runtime images locally: `:dev` and `:dev-debian`                                        |
 | `task image:smoke`     | Build them, then run `test/image.bats` — what CI's image guard does                               |
 | `task docs:serve`      | Hugo dev server with live reload on <http://localhost:1313>                                       |
@@ -162,6 +164,12 @@ tests or the Markdown checks.
 - **After changing a `uses:` in a workflow, run `task actions:lock`** and commit the lockfile with it. A
   workflow that does not match `.github/workflows/actions.lock` does not start.
 
+- **Write the command as `{command}` in a help text,** inside `app.help(...)`, and use `App.CommandName` in a hint:
+  it is `gh labelsync` for the extension. Text that names the tool, and generated files, say `labelsync`.
+
+- **The release files have fixed names.** `gh extension install` needs `labelsync-<os>-<arch>`, and `action.yml`
+  downloads `labelsync_<os>_<arch>.tar.gz`. Tests assert both.
+
 - **The rulesets in `.github/rulesets/` are copies.** GitHub does not read them from there: import a
   changed one under Settings → Rules → Rulesets. A required check that no job reports blocks every
   merge, so renaming or removing a job in `ci.yml` means changing the ruleset too.
@@ -183,7 +191,7 @@ tests or the Markdown checks.
 ## Package layout
 
 ```text
-labelsync/
+gh-labelsync/
 ├── action.yml                    # the GitHub Action that installs a released labelsync
 ├── main.go                       # Ctrl-C and SIGTERM, the single error print, os.Exit
 ├── test/                         # image.bats — acceptance checks for the published images

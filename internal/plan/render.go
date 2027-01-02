@@ -15,7 +15,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // SummaryKind is the "kind" of the final NDJSON object.

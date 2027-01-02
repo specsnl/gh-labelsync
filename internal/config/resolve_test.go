@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
 )
 
 func TestParseRepoRef(t *testing.T) {
@@ -23,7 +23,7 @@ func TestParseRepoRef(t *testing.T) {
 		{name: "a bare name has no owner", raw: "labelsync", err: labelsync.ErrInvalidRepoRef},
 		{name: "an empty owner", raw: "/labelsync", err: labelsync.ErrInvalidRepoRef},
 		{name: "an empty repo", raw: "specsnl/", err: labelsync.ErrInvalidRepoRef},
-		{name: "a URL is not a reference", raw: "https://github.com/specsnl/labelsync", err: labelsync.ErrInvalidRepoRef},
+		{name: "a URL is not a reference", raw: "https://github.com/specsnl/gh-labelsync", err: labelsync.ErrInvalidRepoRef},
 		{name: "a space inside the repo half", raw: "specsnl/label sync", err: labelsync.ErrInvalidRepoRef},
 		{name: "a space inside the owner half", raw: "specs nl/labelsync", err: labelsync.ErrInvalidRepoRef},
 		{name: "a trailing .git is not stripped", raw: "specsnl/labelsync.git", want: config.Repo{Owner: "specsnl", Name: "labelsync.git"}},

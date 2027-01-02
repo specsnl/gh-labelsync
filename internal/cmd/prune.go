@@ -17,8 +17,8 @@ import (
 
 	"charm.land/huh/v2"
 
-	"github.com/specsnl/labelsync/internal/plan"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/plan"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // errPruneDeclined is what an aborted prompt returns. Ctrl-C on a destructive

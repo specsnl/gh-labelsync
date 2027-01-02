@@ -8,11 +8,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/config"
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/exit"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/config"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/exit"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 const flagGroup = "group"
@@ -43,7 +43,7 @@ func newGroupsCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "groups",
 		Short: "Resolve and list group to repository membership",
-		Long: `Print which repositories each group actually resolves to.
+		Long: app.help(`Print which repositories each group actually resolves to.
 
 This is the command to run before a prune, and before the first sync against a
 new selector: it answers "does this group mean what I think it means" without
@@ -54,9 +54,9 @@ archived, a fork, the wrong visibility, or a glob — because the absence of a
 repository you expected is the exact thing this command exists to explain. A
 group that resolves to nothing at all is called out the same way.
 
-  labelsync groups                        # every group
-  labelsync groups --group specs-all      # only this one, repeatable
-  labelsync groups --output=json | jq 'select(.repositories == 0)'`,
+  {command} groups                        # every group
+  {command} groups --group specs-all      # only this one, repeatable
+  {command} groups --output=json | jq 'select(.repositories == 0)'`),
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			wanted, _ := cmd.Flags().GetStringArray(flagGroup)

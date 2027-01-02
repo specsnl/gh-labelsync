@@ -24,10 +24,13 @@ type releaseConfig struct {
 		Flags   []string `yaml:"flags"`
 		Ldflags []string `yaml:"ldflags"`
 	} `yaml:"builds"`
-	Archives []struct {
-		Formats      []string `yaml:"formats"`
-		NameTemplate string   `yaml:"name_template"`
-	} `yaml:"archives"`
+	Archives []releaseArchive `yaml:"archives"`
+	Release  struct {
+		GitHub struct {
+			Owner string `yaml:"owner"`
+			Name  string `yaml:"name"`
+		} `yaml:"github"`
+	} `yaml:"release"`
 	Checksum struct {
 		NameTemplate string `yaml:"name_template"`
 	} `yaml:"checksum"`
@@ -50,11 +53,19 @@ type releaseConfig struct {
 	HomebrewCasks []releaseCask `yaml:"homebrew_casks"`
 }
 
+type releaseArchive struct {
+	ID           string   `yaml:"id"`
+	IDs          []string `yaml:"ids"`
+	Formats      []string `yaml:"formats"`
+	NameTemplate string   `yaml:"name_template"`
+}
+
 // SkipUpload is `any` because goreleaser types it as `string | boolean`: the
 // value in use is the string `auto`, and what the tests read is whether the key
 // is there at all, which a typed field could not express.
 type releaseCask struct {
 	Name       string   `yaml:"name"`
+	IDs        []string `yaml:"ids"`
 	Binaries   []string `yaml:"binaries"`
 	SkipUpload any      `yaml:"skip_upload"`
 	Repository struct {
@@ -85,6 +96,25 @@ func loadReleaseConfig(t *testing.T) releaseConfig {
 	}
 
 	return cfg
+}
+
+// archive is the one archives entry with the given format.
+func (c releaseConfig) archive(t *testing.T, format string) releaseArchive {
+	t.Helper()
+
+	var found []releaseArchive
+
+	for _, a := range c.Archives {
+		if slices.Equal(a.Formats, []string{format}) {
+			found = append(found, a)
+		}
+	}
+
+	if len(found) != 1 {
+		t.Fatalf("want exactly one archives entry of %s files, got %+v", format, found)
+	}
+
+	return found[0]
 }
 
 // The two cask entries by name. Everything except the name and `skip_upload`
@@ -255,16 +285,44 @@ func TestRelease_MacBinariesAreSignedAndNotarized(t *testing.T) {
 	}
 }
 
+// `gh extension install` downloads the first release file whose name ends in
+// <os>-<arch>. Without the raw binaries it refuses to install, which nothing
+// shows before a stable release.
+func TestRelease_GhFindsTheBinaryOfTheExtension(t *testing.T) {
+	cfg := loadReleaseConfig(t)
+	raw := cfg.archive(t, "binary")
+
+	if want := "-{{ .Os }}-{{ .Arch }}"; !strings.HasSuffix(raw.NameTemplate, want) {
+		t.Errorf("the raw binaries are named %q, want a name that ends in %q", raw.NameTemplate, want)
+	}
+
+	if want := []string{cfg.Builds[0].ID}; !slices.Equal(raw.IDs, want) {
+		t.Errorf("the raw binaries come from the builds %v, want %v", raw.IDs, want)
+	}
+
+	if name := cfg.Release.GitHub.Name; !strings.HasPrefix(name, "gh-") {
+		t.Errorf("the release goes to the repository %q, want the gh- prefix gh asks of an extension", name)
+	}
+}
+
+// Both archives entries have a file per platform, and goreleaser refuses to make
+// a cask when it cannot tell which of the two to use.
+func TestRelease_CaskInstallsTheArchive(t *testing.T) {
+	want := []string{loadReleaseConfig(t).archive(t, "tar.gz").ID}
+
+	for name, cask := range loadCasks(t) {
+		if !slices.Equal(cask.IDs, want) {
+			t.Errorf("%s ids = %v, want %v", name, cask.IDs, want)
+		}
+	}
+}
+
 // The action builds the names of the files it downloads itself. Changing them
 // in .goreleaser.yml alone would break it, and only after the next release.
 func TestRelease_ActionDownloadsWhatGoreleaserPublishes(t *testing.T) {
 	cfg := loadReleaseConfig(t)
 
-	if len(cfg.Archives) != 1 || !slices.Equal(cfg.Archives[0].Formats, []string{"tar.gz"}) {
-		t.Fatalf("archives = %+v, want one entry of tar.gz files", cfg.Archives)
-	}
-
-	name := strings.NewReplacer("{{ .Os }}", "${os}", "{{ .Arch }}", "${arch}").Replace(cfg.Archives[0].NameTemplate)
+	name := strings.NewReplacer("{{ .Os }}", "${os}", "{{ .Arch }}", "${arch}").Replace(cfg.archive(t, "tar.gz").NameTemplate)
 
 	action, err := os.ReadFile("action.yml")
 	if err != nil {
@@ -273,6 +331,7 @@ func TestRelease_ActionDownloadsWhatGoreleaserPublishes(t *testing.T) {
 
 	for _, want := range []string{
 		`archive="` + name + `.tar.gz"`,
+		"releases=https://github.com/" + cfg.Release.GitHub.Owner + "/" + cfg.Release.GitHub.Name + "/releases\n",
 		`for file in "$archive" ` + cfg.Checksum.NameTemplate + `; do`,
 	} {
 		if !strings.Contains(string(action), want) {

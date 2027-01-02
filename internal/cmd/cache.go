@@ -8,9 +8,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/specsnl/labelsync/internal/github"
-	"github.com/specsnl/labelsync/internal/labelsync"
-	"github.com/specsnl/labelsync/internal/util/output"
+	"github.com/specsnl/gh-labelsync/internal/github"
+	"github.com/specsnl/gh-labelsync/internal/labelsync"
+	"github.com/specsnl/gh-labelsync/internal/util/output"
 )
 
 // cacheInfoRow is `cache info` for both audiences.
@@ -43,16 +43,16 @@ func newCacheCmd(app *App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "cache",
 		Short: "Inspect and clear the ETag cache",
-		Long: `Manage the ETag store that makes repeat dry-runs effectively free.
+		Long: app.help(`Manage the ETag store that makes repeat dry-runs effectively free.
 
 A conditional request that comes back 304 Not Modified does not count against
 GitHub's primary rate limit, so a cached label list costs nothing to re-read.
-Labels change rarely, which is what makes "labelsync sync --dry-run" cheap enough
+Labels change rarely, which is what makes "{command} sync --dry-run" cheap enough
 to run on every pull request.
 
 Nothing here is required for correctness: --no-cache skips the cache for a single
 run, a corrupt entry is a miss rather than an error, and clearing it only costs
-the next run one request per repository.`,
+the next run one request per repository.`),
 	}
 
 	cmd.AddCommand(newCacheInfoCmd(app), newCacheClearCmd(app))
